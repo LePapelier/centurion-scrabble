@@ -20,7 +20,7 @@ import {
   TRIPLE_WORD,
 } from '../core/constants.js';
 import { Game, HUMAN, COMPUTER, MIN_PLAYERS, MAX_PLAYERS } from '../core/game.js';
-import { validateMove } from '../core/board.js';
+import { validateMove, createBoard, cloneBoard, applyPlacements } from '../core/board.js';
 import { Sons } from './sons.js';
 import {
   PeerSession,
@@ -264,6 +264,8 @@ export class App {
     this.sons = new Sons(sonActif, this.theme);
     this.sons.surveiller();
 
+    /** Rejeu de fin de partie : null tant qu'on n'y est pas entré. */
+    this.rejeu = null;
     /** Coup en attente d'un verdict d'optimalité : {id, score}. */
     this.attenteOptimalite = null;
     /** Instant jusqu'auquel l'adversaire laisse lire une félicitation. */
@@ -568,12 +570,16 @@ export class App {
     // Plus de point de saisie, plus de raison d'avoir un clavier à l'écran.
     // Ici plutôt qu'aux vingt endroits qui remettent le curseur à zéro.
     if (!this.cursor) this.fermerClavierTactile();
-    const { letters, blanks } = this.game.board;
-    const highlight = new Set(this.game.lastMoveCells);
+    // En rejeu, le plateau montré est celui d'un coup passé, et les tuiles
+    // « en attente » sont celles que le Centurion aurait posées.
+    const vue = this.vueRejeu();
+    const { letters, blanks } = vue?.plateau ?? this.game.board;
+    const highlight = new Set(vue ? vue.surlignees : this.game.lastMoveCells);
+    const poses = vue ? vue.fantomes : this.pending;
 
     for (let i = 0; i < CELLS; i++) {
       const cell = this.cells[i];
-      const pending = this.pending.get(i);
+      const pending = poses.get(i);
       const letter = letters[i];
 
       cell.classList.toggle('highlight', highlight.has(i) && letter >= 0);
@@ -585,7 +591,7 @@ export class App {
       cell.classList.toggle('cursor-bas', curseurIci && this.cursor.direction === 1);
 
       const wanted = pending
-        ? `p${pending.letter}${pending.blank ? 'b' : ''}`
+        ? `${vue ? 'c' : 'p'}${pending.letter}${pending.blank ? 'b' : ''}`
         : letter >= 0
           ? `f${letter}${blanks[i] ? 'b' : ''}`
           : 'e';
@@ -594,7 +600,9 @@ export class App {
       cell.dataset.state = wanted;
       cell.textContent = '';
 
-      if (pending) {
+      if (pending && vue) {
+        cell.append(this.tileElement(pending.letter, pending.blank, 'tile pending centurion'));
+      } else if (pending) {
         const tile = this.tileElement(pending.letter, pending.blank, 'tile pending fresh');
         this.attachTileDrag(tile, { from: 'board', index: i });
         cell.append(tile);
@@ -732,7 +740,12 @@ export class App {
   }
 
   renderRack() {
+    if (this.rejeu) {
+      this.renderRackRejeu();
+      return;
+    }
     const rack = $('rack');
+    rack.classList.remove('fige');
     const tiles = this.game.players[HUMAN].rack;
     const used = new Set([...this.pending.values()].map((p) => p.rackIndex));
     const shown = new Set();
@@ -857,11 +870,16 @@ export class App {
         name.removeAttribute('aria-label');
       }
 
-      this.updateScore(value, card, seat, player.score);
-      card.classList.toggle('active', !this.game.finished && this.game.current === seat);
+      // En rejeu, les scores sont ceux du moment : les scores finaux
+      // raconteraient la fin de la partie pendant qu'on en revoit le début.
+      this.updateScore(value, card, seat, this.rejeu ? this.rejeu.scores[seat] : player.score);
+      card.classList.toggle(
+        'active',
+        this.rejeu ? this.rejeu.coup()?.player === seat : !this.game.finished && this.game.current === seat,
+      );
     });
 
-    $('bag-count').textContent = String(this.game.bagCount);
+    $('bag-count').textContent = String(this.rejeu ? this.rejeu.sac : this.game.bagCount);
   }
 
   /** Fait défiler un score jusqu'à sa nouvelle valeur. */
@@ -878,7 +896,10 @@ export class App {
       return;
     }
 
-    if (target > from) this.floatGain(cardEl, target - from);
+    // Pas de « +N » en rejeu : sauter de la fin au premier coup, ou l'inverse,
+    // ferait flotter l'écart de toute une partie. Le coup montré dit déjà ce
+    // qu'il a rapporté.
+    if (target > from && !this.rejeu) this.floatGain(cardEl, target - from);
     this.replay(valueEl, 'bump');
 
     cancelAnimationFrame(this.scoreFrames[slot]);
@@ -953,6 +974,10 @@ export class App {
   }
 
   renderControls() {
+    if (this.rejeu) {
+      this.rendreRejeu();
+      return;
+    }
     const linked = this.mode === 'solo' || Boolean(this.session?.connected);
     const myTurn = this.game.current === HUMAN && !this.game.finished && !this.busy && linked;
     const hasPending = this.pending.size > 0;
@@ -1944,6 +1969,21 @@ export class App {
     window.addEventListener('keydown', (event) => {
       if (event.target.closest('dialog')) return;
       if (event.ctrlKey || event.metaKey || event.altKey) return;
+
+      // En rejeu, les flèches parcourent les coups : c'est le seul usage du
+      // clavier qui ait un sens une fois la partie finie, et le reste de ce
+      // gestionnaire ne s'applique pas — `canArrange` l'arrêterait de toute
+      // façon, la partie étant terminée.
+      if (this.rejeu) {
+        if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+          event.preventDefault();
+          this.allerAuCoup(this.rejeu.index + (event.key === 'ArrowRight' ? 1 : -1));
+        } else if (event.key === 'Escape') {
+          this.fermerRejeu();
+        }
+        return;
+      }
+
       if (!this.canArrange()) return;
 
       // Quand un élément a le focus, les touches de navigation et
@@ -2172,6 +2212,14 @@ export class App {
       $('end-dialog').close();
       this.newGame();
     };
+    $('end-rejeu').onclick = () => this.ouvrirRejeu();
+
+    $('rejeu-debut').onclick = () => this.allerAuCoup(1);
+    $('rejeu-prec').onclick = () => this.allerAuCoup(this.rejeu.index - 1);
+    $('rejeu-suiv').onclick = () => this.allerAuCoup(this.rejeu.index + 1);
+    $('rejeu-fin').onclick = () => this.allerAuCoup(this.rejeu.coups.length);
+    $('rejeu-centurion').onclick = () => this.basculerCenturion();
+    $('rejeu-quitter').onclick = () => this.fermerRejeu();
 
     const toggle = $('log-toggle');
     toggle.onclick = () => {
@@ -2364,6 +2412,7 @@ export class App {
       this.toast('Revanche demandée à l’hôte.');
       return;
     }
+    this.quitterRejeu();
     this.game = new Game({ level: this.level });
     this.pending.clear();
     this.selected = null;
@@ -2455,6 +2504,265 @@ export class App {
       board: { letters: [...this.game.board.letters], blanks: [...this.game.board.blanks] },
       rack: [...this.game.players[HUMAN].rack],
     });
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Rejeu de fin de partie                                            */
+  /* ---------------------------------------------------------------- */
+
+  /**
+   * Rejoue la partie coup par coup, une fois qu'elle est finie.
+   *
+   * Rien n'est recalculé ici : chaque coup a laissé dans l'historique où ses
+   * tuiles sont tombées, ce que son auteur tenait en main et ce qu'il restait
+   * dans le sac. Les positions se déduisent en rejouant les poses depuis le
+   * plateau vide.
+   *
+   * Les parties enregistrées avant que l'historique porte tout cela n'ont pas
+   * de quoi être rejouées : on le dit plutôt que de montrer un plateau faux.
+   */
+  ouvrirRejeu() {
+    const coups = this.game.history ?? [];
+    const jouables = coups.filter((c) => c.type !== 'play' || Array.isArray(c.placements));
+    if (coups.length === 0 || jouables.length !== coups.length) {
+      this.toast('Cette partie a été commencée avant le rejeu : elle ne peut pas être revue.', 'error');
+      return;
+    }
+
+    // Une position par coup, plus celle du départ : positions[k] est le
+    // plateau tel qu'il est après le k-ième coup.
+    const positions = [createBoard()];
+    const surlignees = [[]];
+    for (const coup of coups) {
+      const plateau = cloneBoard(positions[positions.length - 1]);
+      if (coup.type === 'play') applyPlacements(plateau, coup.placements);
+      positions.push(plateau);
+      surlignees.push((coup.placements ?? []).map((p) => p.row * SIZE + p.col));
+    }
+
+    const app = this;
+    this.rejeu = {
+      coups,
+      positions,
+      surlignees,
+      /** Numéro du coup montré, de 1 au dernier. */
+      index: 1,
+      /** Le coup du Centurion une fois demandé : {move, texte} ou 'attente'. */
+      centurion: null,
+      get scores() {
+        const scores = app.game.players.map(() => 0);
+        for (let i = 0; i < this.index; i++) scores[coups[i].player] += coups[i].score ?? 0;
+        return scores;
+      },
+      get sac() {
+        return this.coup()?.sac ?? app.game.bagCount;
+      },
+      coup() {
+        return coups[this.index - 1] ?? null;
+      },
+    };
+
+    $('end-dialog').close();
+    $('actions').hidden = true;
+    $('exchange-bar').hidden = true;
+    $('rejeu').hidden = false;
+    this.render();
+  }
+
+  fermerRejeu() {
+    if (!this.rejeu) return;
+    this.quitterRejeu();
+    this.render();
+    $('end-dialog').showModal();
+  }
+
+  /** Range la barre et rend la main aux commandes, sans rien afficher. */
+  quitterRejeu() {
+    if (!this.rejeu) return;
+    this.rejeu = null;
+    $('rejeu').hidden = true;
+    $('actions').hidden = false;
+  }
+
+  /** Va au coup demandé, en restant dans les bornes. */
+  allerAuCoup(index) {
+    if (!this.rejeu) return;
+    const borne = Math.min(Math.max(index, 1), this.rejeu.coups.length);
+    if (borne === this.rejeu.index) return;
+    this.rejeu.index = borne;
+    // Le coup du Centurion vaut pour une position : il ne suit pas.
+    this.rejeu.centurion = null;
+    this.render();
+  }
+
+  /**
+   * Ce que le plateau doit montrer pendant le rejeu : la position après le
+   * coup courant, les cases qu'il a posées, et les tuiles du Centurion quand
+   * on les a demandées — celles-ci se posent sur la position d'avant, qui est
+   * celle où la question se posait.
+   */
+  vueRejeu() {
+    if (!this.rejeu) return null;
+    const { index, positions, surlignees } = this.rejeu;
+    const propose = this.rejeu.centurion?.move;
+    if (propose) {
+      return {
+        plateau: positions[index - 1],
+        surlignees: [],
+        fantomes: new Map(
+          propose.placements.map((p) => [p.row * SIZE + p.col, { letter: p.letter, blank: Boolean(p.blank) }]),
+        ),
+      };
+    }
+    return { plateau: positions[index], surlignees: surlignees[index], fantomes: new Map() };
+  }
+
+  /** Le chevalet tel qu'il était avant le coup montré, figé. */
+  renderRackRejeu() {
+    const rack = $('rack');
+    rack.textContent = '';
+    rack.classList.add('fige');
+    const tuiles = this.rejeu.coup()?.rack ?? [];
+    for (let i = 0; i < RACK_SIZE; i++) {
+      const slot = document.createElement('div');
+      slot.className = 'rack-slot';
+      if (i < tuiles.length) {
+        const joker = tuiles[i] === BLANK;
+        const tile = document.createElement('div');
+        tile.className = joker ? 'rack-tile blank' : 'rack-tile';
+        if (!joker) tile.append(document.createTextNode(letterChar(tuiles[i])));
+        const value = document.createElement('span');
+        value.className = 'value';
+        value.textContent = String(joker ? 0 : VALUES[tuiles[i]]);
+        tile.append(value);
+        slot.append(tile);
+      }
+      rack.append(slot);
+    }
+  }
+
+  /** La barre du rejeu, et la phrase qui décrit le coup montré. */
+  rendreRejeu() {
+    const { index, coups } = this.rejeu;
+    $('rejeu-compteur').textContent = `${index} / ${coups.length}`;
+    $('rejeu-debut').disabled = index === 1;
+    $('rejeu-prec').disabled = index === 1;
+    $('rejeu-suiv').disabled = index === coups.length;
+    $('rejeu-fin').disabled = index === coups.length;
+    // Sans le chevalet d'alors, rien à proposer : c'est le cas des coups des
+    // autres joueurs en partie à deux, que leur chevalet ne quitte jamais.
+    const bouton = $('rejeu-centurion');
+    bouton.disabled = !this.rejeu.coup()?.rack || this.rejeu.centurion === 'attente';
+    bouton.textContent = this.rejeu.centurion?.move ? 'Revoir le coup joué' : 'Coup du Centurion';
+
+    const status = $('status');
+    status.className = 'status';
+    status.textContent = this.rejeu.centurion?.texte ?? this.phraseCoupRejoue();
+  }
+
+  /** « Vous : FOUINE +26 », ou ce qui en tient lieu. */
+  phraseCoupRejoue() {
+    const coup = this.rejeu.coup();
+    // « Vous » ne se conjugue pas comme un nom : la phrase change de personne
+    // selon qui a joué le coup.
+    const moi = coup.player === HUMAN;
+    const qui = this.seatName(coup.player);
+    if (coup.type === 'pass') {
+      return `${moi ? 'Vous passez votre tour' : `${qui} passe son tour`}.${this.resteADecompter()}`;
+    }
+    if (coup.type === 'exchange') {
+      const n = `${coup.count} tuile${coup.count > 1 ? 's' : ''}`;
+      return `${moi ? 'Vous échangez' : `${qui} échange`} ${n}.${this.resteADecompter()}`;
+    }
+    const mots = coup.words.join(', ');
+    const phrase = coup.bingo
+      ? `${moi ? 'Scrabble !' : `Scrabble de ${qui} !`} ${mots} +${coup.score}`
+      : `${qui} : ${mots} +${coup.score}`;
+    return phrase + this.resteADecompter();
+  }
+
+  /**
+   * Au dernier coup, les scores montrés sont ceux d'avant le décompte des
+   * chevalets restants. Sans cette phrase, l'écart avec la fenêtre de fin
+   * n'aurait pas d'explication.
+   */
+  resteADecompter() {
+    if (this.rejeu.index !== this.rejeu.coups.length || !this.game.finished) return '';
+    const finaux = this.game.players.map((p) => p.score);
+    const courants = this.rejeu.scores;
+    if (finaux.every((s, i) => s === courants[i])) return '';
+    return ` Reste le décompte des chevalets : ${finaux.join(' – ')}.`;
+  }
+
+  /**
+   * Demande au moteur ce que le Centurion aurait joué depuis cette position,
+   * ou remet le coup joué si on le montre déjà.
+   */
+  basculerCenturion() {
+    if (!this.rejeu || this.rejeu.centurion === 'attente') return;
+    if (this.rejeu.centurion) {
+      this.rejeu.centurion = null;
+      this.render();
+      return;
+    }
+    const coup = this.rejeu.coup();
+    if (!coup?.rack) return;
+
+    const plateau = this.rejeu.positions[this.rejeu.index - 1];
+    const id = ++this.requestId;
+    this.pendingRequests.set(id, 'centurion');
+    this.rejeu.centurion = 'attente';
+    this.rendreRejeu();
+    $('status').textContent = 'Le Centurion réfléchit…';
+    this.worker.postMessage({
+      type: 'centurion',
+      id,
+      board: { letters: [...plateau.letters], blanks: [...plateau.blanks] },
+      rack: [...coup.rack],
+      endgame: coup.sac === 0,
+    });
+  }
+
+  /** Installe le coup du Centurion sur la position, et le raconte. */
+  surCoupCenturion(move) {
+    if (!this.rejeu) return;
+    const coup = this.rejeu.coup();
+    if (!move) {
+      this.rejeu.centurion = { move: null, texte: 'Aucun coup n’était possible avec ce chevalet.' };
+      this.render();
+      return;
+    }
+
+    const memeCoup =
+      coup.type === 'play' &&
+      coup.placements.length === move.placements.length &&
+      coup.placements.every((p) =>
+        move.placements.some((q) => q.row === p.row && q.col === p.col && q.letter === p.letter),
+      );
+    const texte = memeCoup
+      ? `C’est le coup que ${coup.player === HUMAN ? 'vous avez' : `${this.seatName(coup.player)} a`} joué.`
+      : `Le Centurion jouait ${this.phraseCoup(move)}.`;
+    this.rejeu.centurion = { move, texte };
+    this.render();
+  }
+
+  /**
+   * « FOUINE en M2, à l'horizontale (+26) » : le mot que le coup compose, où
+   * il commence et dans quel sens. Le mot nommé est celui qui pose le plus de
+   * tuiles — un coup qui ajoute un S à un mot déjà écrit en forme un plus
+   * long, mais ce n'est pas celui qu'on cherche à faire voir.
+   */
+  phraseCoup(move) {
+    const posees = new Set(move.placements.map((p) => p.row * SIZE + p.col));
+    const aPoser = (word) => word.cells.filter((i) => posees.has(i)).length;
+    const main = move.words.reduce((a, b) => {
+      if (aPoser(b) !== aPoser(a)) return aPoser(b) > aPoser(a) ? b : a;
+      if (b.word.length !== a.word.length) return b.word.length > a.word.length ? b : a;
+      return b.score > a.score ? b : a;
+    });
+    const vertical = main.cells.at(-1) - main.cells[0] >= SIZE;
+    const sens = vertical ? 'à la verticale' : 'à l’horizontale';
+    return `${main.word} en ${coordName(main.cells[0])}, ${sens} (+${move.score})`;
   }
 
   /* ---------------------------------------------------------------- */
@@ -2581,6 +2889,11 @@ export class App {
       return;
     }
 
+    if (message.type === 'centurion') {
+      this.surCoupCenturion(message.move);
+      return;
+    }
+
     if (message.type === 'hint') {
       // Même calcul que l'indice, mais demandé par le jeu et non par le
       // joueur : il ne touche pas à `busy` et n'annonce rien s'il trouve.
@@ -2597,27 +2910,9 @@ export class App {
       this.save();
       const move = message.move;
       if (!move) this.toast('Aucun coup possible avec ce chevalet.', 'error');
-      else {
-        // Le mot annoncé est celui que le joueur doit composer, c'est-à-dire
-        // celui qui compte le plus de lettres à poser — et non le plus long.
-        // Un coup qui ajoute un S à un mot déjà sur le plateau forme un mot
-        // plus long que celui qu'on pose : l'indice envoyait alors « terminer »
-        // un mot déjà écrit, en taisant les sept lettres du vrai coup.
-        const posees = new Set(move.placements.map((p) => p.row * SIZE + p.col));
-        const aPoser = (word) => word.cells.filter((i) => posees.has(i)).length;
-        const main = move.words.reduce((a, b) => {
-          if (aPoser(b) !== aPoser(a)) return aPoser(b) > aPoser(a) ? b : a;
-          if (b.word.length !== a.word.length) return b.word.length > a.word.length ? b : a;
-          return b.score > a.score ? b : a;
-        });
-        // La case annoncée est le début du mot nommé, non la première lettre
-        // posée : c'est là que le joueur va poser les yeux. Le sens se lit
-        // sur l'écart entre ses cases : d'une ligne à l'autre, le mot
-        // descend ; de case en case, il court.
-        const vertical = main.cells.at(-1) - main.cells[0] >= SIZE;
-        const sens = vertical ? 'à la verticale' : 'à l’horizontale';
-        this.toast(`Essayez ${main.word} en ${coordName(main.cells[0])}, ${sens} (+${move.score})`);
-      }
+      // Même phrase que dans le rejeu : le mot qui pose le plus de tuiles, sa
+      // case de départ et son sens. Voir `phraseCoup`.
+      else this.toast(`Essayez ${this.phraseCoup(move)}`);
       this.renderControls();
       return;
     }
@@ -2709,6 +3004,12 @@ export class App {
     const n = this.indicesUtilises;
     $('end-indices').textContent =
       n === 0 ? 'Aucun indice utilisé.' : n === 1 ? 'Un indice utilisé.' : `${n} indices utilisés.`;
+
+    // Une partie commencée avant que l'historique porte les poses ne peut
+    // pas être rejouée : mieux vaut un bouton éteint qu'un refus après coup.
+    const coups = this.game.history ?? [];
+    $('end-rejeu').disabled =
+      coups.length === 0 || coups.some((c) => c.type === 'play' && !Array.isArray(c.placements));
 
     $('end-dialog').showModal();
     this.sons.jouer(this.game.winner === HUMAN ? 'victoire' : 'defaite');

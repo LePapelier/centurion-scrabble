@@ -309,6 +309,40 @@ export function judgeMove(board, rack, dawg, played, endgame) {
 }
 
 /** Meilleur coup absolu — utilisé par le bouton « indice ». */
+/**
+ * Le coup du Centurion : celui que joue le niveau maximal, débarrassé de son
+ * aléa. Il ne maximise pas les points mais la valeur stratégique — ce que le
+ * coup rapporte plus ce qu'il laisse en main — et c'est ce qui le distingue
+ * de `bestMove`, qui ne regarde que le score.
+ *
+ * À valeur égale, le plus gros score l'emporte : deux chevalets laissés
+ * équivalents ne se départagent pas, les points si.
+ *
+ * @param {boolean} endgame le sac était-il vide avant ce coup
+ * @returns {object|null} le coup, avec sa valeur, ou null si la position est
+ *   muette
+ */
+export function centurionMove(board, rack, dawg, endgame) {
+  const moves = generateMoves(board, rack, dawg);
+  if (moves.length === 0) return null;
+  let best = null;
+  let bestValue = -Infinity;
+  for (const move of moves) {
+    const value = moveValue(rack, move, endgame);
+    const mieux = value > bestValue + EGALITE
+      || (Math.abs(value - bestValue) <= EGALITE && move.score > best.score);
+    if (mieux) {
+      best = move;
+      bestValue = value;
+    }
+  }
+  return { ...best, valeur: bestValue };
+}
+
+/* Les valeurs stratégiques sont des flottants : deux d'entre elles ne se
+   comparent jamais au dernier bit près. */
+const EGALITE = 0.01;
+
 export function bestMove(board, rack, dawg) {
   const moves = generateMoves(board, rack, dawg);
   if (moves.length === 0) return null;

@@ -165,6 +165,32 @@
           </button>
         </div>
 
+        <!-- Le rejeu de fin de partie. Il prend la place des commandes, qui
+             n'ont plus d'objet une fois la partie jouée. -->
+        <div class="rejeu" id="rejeu" hidden>
+          <div class="rejeu-transport">
+            <button type="button" class="btn btn-ghost btn-small" id="rejeu-debut" aria-label="Premier coup">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 9 12l10 7z" /><path d="M5 5v14" /></svg>
+            </button>
+            <button type="button" class="btn btn-ghost btn-small" id="rejeu-prec" aria-label="Coup précédent">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 7 12l8 7z" /></svg>
+            </button>
+            <span class="rejeu-compteur" id="rejeu-compteur"></span>
+            <button type="button" class="btn btn-ghost btn-small" id="rejeu-suiv" aria-label="Coup suivant">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l8 7-8 7z" /></svg>
+            </button>
+            <button type="button" class="btn btn-ghost btn-small" id="rejeu-fin" aria-label="Dernier coup">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7z" /><path d="M19 5v14" /></svg>
+            </button>
+          </div>
+          <div class="rejeu-actions">
+            <button type="button" class="btn btn-small btn-primary" id="rejeu-centurion">
+              Coup du Centurion
+            </button>
+            <button type="button" class="btn btn-small btn-ghost" id="rejeu-quitter">Fermer</button>
+          </div>
+        </div>
+
         <div class="exchange-bar" id="exchange-bar" hidden>
           <span id="exchange-hint">Touchez les tuiles à échanger.</span>
           <button type="button" class="btn btn-small" id="btn-exchange-cancel">Annuler</button>
@@ -359,6 +385,7 @@
       <div class="end-scores" id="end-scores"></div>
       <p class="end-indices" id="end-indices"></p>
       <button type="button" class="sheet-item" id="end-again">Rejouer</button>
+      <button type="button" class="sheet-item" id="end-rejeu">Revoir la partie</button>
       <button type="button" class="btn btn-ghost" id="end-close">Voir le plateau</button>
     </dialog>
 

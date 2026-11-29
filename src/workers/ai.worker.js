@@ -3,7 +3,7 @@
  * sur un plateau chargé : elle se fait ici pour ne jamais figer l'interface.
  */
 import { Dawg } from '../core/dawg.js';
-import { chooseMove, bestMove, judgeMove } from '../core/ai.js';
+import { chooseMove, bestMove, centurionMove, judgeMove } from '../core/ai.js';
 import { difficultyByLevel } from '../core/constants.js';
 
 /** @type {Dawg|null} */
@@ -46,6 +46,19 @@ self.onmessage = (event) => {
           message.bagCount === 0,
         );
         self.postMessage({ type: 'best', id: message.id, ...verdict });
+        break;
+      }
+
+      case 'centurion': {
+        // Le replay de fin de partie : ce qu'aurait joué le niveau maximal
+        // depuis une position passée, chevalet de l'époque à l'appui.
+        const move = centurionMove(
+          rebuildBoard(message.board),
+          message.rack,
+          dawg,
+          Boolean(message.endgame),
+        );
+        self.postMessage({ type: 'centurion', id: message.id, move });
         break;
       }
 

@@ -217,6 +217,12 @@ export class Game {
     const verdict = validateMove(this.board, placements, dawg);
     if (!verdict.ok) return verdict;
 
+    // Avant de toucher au chevalet : le replay de fin de partie rejoue chaque
+    // coup depuis sa position, et c'est le chevalet d'alors qui décide de ce
+    // qu'aurait joué le Centurion à cette place.
+    const chevaletAvant = [...player.rack];
+    const sacAvant = this.bag.length;
+
     this.takeFromRack(player, needed);
     applyPlacements(this.board, placements);
     player.score += verdict.score;
@@ -229,6 +235,18 @@ export class Game {
       score: verdict.score,
       bingo: verdict.bingo,
       tiles: placements.length,
+      // De quoi rejouer la partie : où les tuiles sont tombées, ce que le
+      // joueur tenait, ce qu'il restait dans le sac. Les poses sont recopiées
+      // plutôt que référencées — celles qu'on reçoit appartiennent à
+      // l'appelant, qui les réutilise.
+      placements: placements.map(({ row, col, letter, blank }) => ({
+        row,
+        col,
+        letter,
+        blank: Boolean(blank),
+      })),
+      rack: chevaletAvant,
+      sac: sacAvant,
     });
 
     this.scorelessTurns = 0;
@@ -263,6 +281,8 @@ export class Game {
       };
     }
     const player = this.currentPlayer;
+    const chevaletAvant = [...player.rack];
+    const sacAvant = this.bag.length;
     if (!this.takeFromRack(player, letters)) {
       return { ok: false, reason: 'Ces tuiles ne sont pas sur votre chevalet.' };
     }
@@ -271,7 +291,14 @@ export class Game {
     this.bag.push(...letters);
     shuffle(this.bag);
 
-    this.history.push({ player: this.current, type: 'exchange', count: letters.length, score: 0 });
+    this.history.push({
+      player: this.current,
+      type: 'exchange',
+      count: letters.length,
+      score: 0,
+      rack: chevaletAvant,
+      sac: sacAvant,
+    });
     this.scorelessTurns++;
     this.afterScorelessTurn();
     return { ok: true };
@@ -279,7 +306,13 @@ export class Game {
 
   pass() {
     if (this.finished) return { ok: false, reason: 'La partie est terminée.' };
-    this.history.push({ player: this.current, type: 'pass', score: 0 });
+    this.history.push({
+      player: this.current,
+      type: 'pass',
+      score: 0,
+      rack: [...this.currentPlayer.rack],
+      sac: this.bag.length,
+    });
     this.scorelessTurns++;
     this.afterScorelessTurn();
     return { ok: true };
@@ -355,7 +388,14 @@ export class Game {
       scores: seats.map((seat) => this.players[seat].score),
       current: local(this.current),
       bagCount: this.bag.length,
-      history: this.history.map((entry) => ({ ...entry, player: local(entry.player) })),
+      // Le chevalet d'un coup passé ne part qu'à celui qui le tenait : il en
+      // dit trop sur ce qu'il a encore en main. Les poses, elles, sont
+      // publiques — elles sont sur le plateau.
+      history: this.history.map(({ rack, ...entry }) => (
+        entry.player === viewer
+          ? { ...entry, player: local(entry.player), rack }
+          : { ...entry, player: local(entry.player) }
+      )),
       scorelessTurns: this.scorelessTurns,
       finished: this.finished,
       winner: this.winner === null ? null : local(this.winner),
