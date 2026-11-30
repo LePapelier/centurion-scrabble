@@ -96,8 +96,53 @@ function veillerSurLeDictionnaire(app, empreinte) {
 /** Marque posée avant un rechargement, pour en dire un mot au retour. */
 const MAJ_KEY = 'centurion:dict-maj';
 
+/**
+ * Le téléphone couché n'a pas la place du jeu : on demande à le redresser.
+ *
+ * Le seuil est celui de la mise en page couchée, 560 px de haut, et le
+ * pointeur grossier distingue l'appareil qu'on tourne de la fenêtre qu'on
+ * redimensionne — sur un ordinateur, demander de tourner l'écran n'aurait
+ * pas de sens, et la mise en page couchée y reste. Une tablette couchée
+ * dépasse largement le seuil et garde la sienne.
+ *
+ * C'est une fenêtre modale : elle passe au-dessus des autres, celle de fin de
+ * partie comprise, et le navigateur rend inerte tout ce qui est derrière.
+ * Échap ne la referme pas — il n'y a rien à refermer tant que l'appareil est
+ * couché. Rien n'est installé si la boîte manque, ce qui laisse le jeu
+ * utilisable dans un navigateur qui ne la connaîtrait pas.
+ */
+function veillerSurLOrientation() {
+  const boite = document.getElementById('paysage');
+  if (typeof boite?.showModal !== 'function') return;
+
+  const couche = window.matchMedia('(orientation: landscape) and (max-height: 560px) and (pointer: coarse)');
+  const appliquer = () => {
+    if (couche.matches && !boite.open) boite.showModal();
+    else if (!couche.matches && boite.open) boite.close();
+  };
+  boite.addEventListener('cancel', (event) => event.preventDefault());
+  couche.addEventListener('change', appliquer);
+
+  // Dans la couche supérieure, le dernier ouvert est au-dessus : une fenêtre
+  // ouverte après celle-ci lui passerait devant — le tirage au sort le fait,
+  // il s'ouvre une fois le dictionnaire chargé. On se remet donc devant à
+  // chaque ouverture, sans toucher à la fenêtre cachée, qui attend derrière
+  // que l'appareil soit redressé.
+  new MutationObserver((mutations) => {
+    if (!boite.open) return;
+    if (!mutations.some((m) => m.target !== boite && m.target.open)) return;
+    boite.close();
+    boite.showModal();
+  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
+
+  appliquer();
+}
+
 async function start() {
   const loader = document.getElementById('loader');
+  // Avant le dictionnaire : la demande de redresser l'appareil ne dépend pas
+  // de lui, et vaut même pour l'écran de chargement.
+  veillerSurLOrientation();
 
   try {
     // Le manifeste d'abord : c'est lui qui donne l'empreinte du dictionnaire.

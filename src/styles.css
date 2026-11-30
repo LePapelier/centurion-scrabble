@@ -2710,6 +2710,12 @@ svg {
  * Son côté se calcule sur la hauteur de la fenêtre, jamais sur la largeur de
  * sa colonne : la colonne est dimensionnée par lui, la déduire de lui-même
  * tournerait en rond.
+ *
+ * Sur un téléphone, cette mise en page ne sert plus : même tenue, elle reste
+ * disproportionnée — un plateau haut comme la fenêtre et des tuiles minuscules
+ * à côté — et on demande plutôt de redresser l'appareil (voir `.paysage`).
+ * Elle continue de servir ailleurs : une fenêtre de navigateur écrasée en
+ * hauteur sur un ordinateur, où l'on ne tourne rien du tout.
  */
 @media (orientation: landscape) and (max-height: 560px) {
   .app {
@@ -3550,4 +3556,76 @@ kbd {
    à cet instant, il ne se joue plus. */
 .rack.fige .rack-tile {
   cursor: default;
+}
+
+/* ------------------------------------------------------------------ */
+/* Téléphone couché : on demande à le redresser                        */
+/* ------------------------------------------------------------------ */
+
+/* Même seuil que la mise en page couchée, et la même raison : en dessous de
+   560 px de haut il n'y a plus de place pour un plateau carré et son
+   chevalet. Le pointeur grossier distingue l'appareil qu'on tourne de la
+   fenêtre qu'on redimensionne : sur un ordinateur, demander de tourner
+   l'écran n'aurait pas de sens. Une tablette couchée, elle, dépasse
+   largement ce seuil et garde sa mise en page.
+
+   L'ouverture et la fermeture sont faites en JavaScript (voir `main.js`) :
+   une fenêtre modale ne s'ouvre pas en CSS. */
+.paysage {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 24px;
+  border: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 10px;
+  text-align: center;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.paysage::backdrop {
+  background: var(--bg);
+}
+
+.paysage h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.paysage .sheet-text {
+  margin: 0;
+  max-width: 34ch;
+  font-size: 0.86rem;
+  color: var(--text-dim);
+}
+
+.paysage svg {
+  width: 44px;
+  height: 44px;
+  color: var(--gold);
+  stroke-width: 1.6;
+}
+
+.paysage .arc {
+  opacity: 0.75;
+}
+
+/* Le téléphone se redresse, en boucle : le geste demandé se montre mieux
+   qu'il ne s'explique. */
+@media (prefers-reduced-motion: no-preference) {
+  .paysage .tel {
+    transform-origin: 12px 12px;
+    animation: redresse 2.6s ease-in-out infinite;
+  }
+}
+
+@keyframes redresse {
+  0%, 20% { transform: rotate(-90deg); }
+  45%, 75% { transform: rotate(0deg); }
+  100% { transform: rotate(-90deg); }
 }
