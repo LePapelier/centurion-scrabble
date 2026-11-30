@@ -1051,3 +1051,16 @@ quadrimestrielle
 quadrimestrielles
 quadris
 quads
+
+# Signalé refusé à tort : SKYR, le laitage islandais, et son pluriel.
+# 1mot.net les donne valides tous les deux, avec un extrait de l'ODS à
+# l'appui, vingt-deux et vingt-trois points. Aucun des deux lexiques de source
+# ne les porte.
+#
+# C'est le cinquième trou du témoin, après les pluriels de lettres grecques,
+# HACH, KIFF et SIKA : la liste ODS 8 qui sert de référence ici ne les a pas.
+# Le reste du préfixe, lui, est aligné des deux côtés — le jeu a les huit mots
+# en SKY- que cette liste connaît, et pas un de plus. L'absence est donc
+# isolée, et c'est 1mot.net qui tranche.
+skyr
+skyrs
