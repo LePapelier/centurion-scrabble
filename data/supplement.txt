@@ -1025,3 +1025,29 @@ tunez
 tuniez
 tunions
 tunons
+
+# Signalé refusé à tort : QUAD, le véhicule à quatre roues, et son pluriel.
+# L'ODS les porte, 1mot.net les donne valides, et aucun des deux lexiques de
+# source ne les connaît.
+#
+# Dix autres manquaient sous le même préfixe. Ceux qui vont avec le véhicule —
+# le quadeur, la quadeuse, le quado qui répare les pneus — et deux pluriels
+# dont le jeu n'avait que le singulier, QUADRATS et QUADRIS. 1mot.net
+# confirme QUAD, QUADO, QUADEUR, QUADRATS et QUADRIS, chacun avec son extrait
+# de l'ODS.
+#
+# Le féminin de quadrimestriel est listé ici pour mémoire : seize et dix-sept
+# lettres, il ne tient pas sur un plateau de quinze et la construction
+# l'écarte d'elle-même.
+quad
+quadeur
+quadeurs
+quadeuse
+quadeuses
+quado
+quados
+quadrats
+quadrimestrielle
+quadrimestrielles
+quadris
+quads

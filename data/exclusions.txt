@@ -2098,3 +2098,84 @@ tunnellisez
 tunnellisiez
 tunnellisions
 tunnellisons
+
+# Vues en remettant le préfixe QUAD- d'aplomb : soixante-douze formes que le
+# jeu acceptait et que l'ODS ne porte pas, sur deux cent trois qu'il connaît
+# en QUAD-. Du savant que Morphalou embarque seul — l'ophtalmologie
+# (quadranopsie), l'anatomie (quadratojugal, quadrijumelle, quadruplégie), la
+# botanique (quadrifoliolé, quadriflore), la typographie (quadratin, que
+# 1mot.net refuse, l'ODS écrivant cadratin), la généalogie (quadrisaïeul,
+# dont le pluriel est refusé lui aussi) — et un verbe conjugué de toutes
+# pièces, QUADRIPOLARISER.
+quadrangularite
+quadranopsie
+quadranopsies
+quadranoptique
+quadranoptiques
+quadrantectomie
+quadrateur
+quadratin
+quadratins
+quadratojugal
+quadratojugaux
+quadratrice
+quadratrices
+quadraturer
+quadricable
+quadricables
+quadricoeur
+quadricoeurs
+quadricourant
+quadriel
+quadriels
+quadriennat
+quadriennats
+quadrifleche
+quadrifleches
+quadriflore
+quadrifoliole
+quadrifoliolee
+quadrifoliolees
+quadrifolioles
+quadrigemine
+quadrigeminee
+quadrigeminees
+quadrigemines
+quadrigeminisme
+quadrijumelle
+quadrijumelles
+quadrilinguisme
+quadrilogie
+quadrilogies
+quadrinome
+quadripare
+quadriparesie
+quadriparesies
+quadripartition
+quadripode
+quadripodes
+quadripolarisa
+quadripolarisai
+quadripolarisas
+quadripolarisat
+quadripolarise
+quadripolarisee
+quadripolariser
+quadripolarises
+quadripolarisez
+quadrisaieul
+quadrisaieule
+quadrisaieules
+quadrisaieuls
+quadrivecteur
+quadrivecteurs
+quadruplegie
+quadruplegies
+quadruplete
+quadrupletee
+quadrupletees
+quadrupletes
+quadruplette
+quadruplettes
+quadrupolaire
+quadrupolaires
