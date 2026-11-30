@@ -2713,12 +2713,15 @@ svg {
  *
  * Sur un téléphone, cette mise en page ne sert plus : même tenue, elle reste
  * disproportionnée — un plateau haut comme la fenêtre et des tuiles minuscules
- * à côté — et on demande plutôt de redresser l'appareil (voir `.paysage`).
- * Elle continue de servir ailleurs : une fenêtre de navigateur écrasée en
+ * à côté. Le jeu y tourne sur lui-même à la place, et garde sa mise en page
+ * verticale (voir plus bas, `[data-tourne]`) ; les règles d'ici sont donc
+ * écartées dès que la rotation s'applique.
+ *
+ * Elles continuent de servir ailleurs : une fenêtre de navigateur écrasée en
  * hauteur sur un ordinateur, où l'on ne tourne rien du tout.
  */
 @media (orientation: landscape) and (max-height: 560px) {
-  .app {
+  html:not([data-tourne]) .app {
     /* 52 px : marges de `.app`, écart de la pile et ligne d'état sous le
        plateau. */
     --board-cote: calc(100dvh - 52px);
@@ -2738,26 +2741,26 @@ svg {
     padding: 6px 10px calc(6px + var(--safe-bottom));
   }
 
-  .topbar { grid-area: top; }
-  .scoreboard { grid-area: scores; }
-  .board-wrap { grid-area: board; place-items: center; }
+  html:not([data-tourne]) .topbar { grid-area: top; }
+  html:not([data-tourne]) .scoreboard { grid-area: scores; }
+  html:not([data-tourne]) .board-wrap { grid-area: board; place-items: center; }
   /* Le chevalet suit le plateau plutôt que la colonne : à pleine largeur,
      ses tuiles feraient trois fois la taille d'une case. */
-  .tray {
+  html:not([data-tourne]) .tray {
     grid-area: tray;
     width: min(100%, calc(var(--board-cote) * 1.1));
     margin-inline: auto;
     align-self: center;
   }
-  .log-panel { grid-area: log; }
+  html:not([data-tourne]) .log-panel { grid-area: log; }
 
   /* La marque prend la moitié d'une colonne déjà étroite : seule la mascotte
      reste, elle suffit à identifier le jeu. */
-  .brand-words { display: none; }
+  html:not([data-tourne]) .brand-words { display: none; }
 
   /* L'historique déplié mangerait toute la colonne : il reste replié, et son
      contenu défile sur la hauteur disponible. */
-  .log { max-height: 26vh; }
+  html:not([data-tourne]) .log { max-height: 26vh; }
 }
 
 /* ------------------------------------------------------------------ */
@@ -3559,73 +3562,87 @@ kbd {
 }
 
 /* ------------------------------------------------------------------ */
-/* Téléphone couché : on demande à le redresser                        */
+/* Téléphone couché : c'est le jeu qui tourne                          */
 /* ------------------------------------------------------------------ */
+/*
+ * Plutôt que d'étaler le jeu sur 390 px de haut, on le fait pivoter d'un
+ * quart de tour : il retrouve sa mise en page verticale, la longueur de
+ * l'écran lui sert de hauteur, et le plateau reprend sa taille. L'appareil
+ * est couché, le jeu ne l'est pas — ce qui est exactement ce qu'on veut
+ * quand le téléphone a basculé tout seul.
+ *
+ * Le sens vient de `screen.orientation` et se pose sur `<html>` (voir
+ * `main.js`) : tourné d'un côté ou de l'autre, la compensation n'est pas la
+ * même, sans quoi le jeu se retrouverait à l'envers une fois sur deux.
+ *
+ * Tout ce qui est fixe doit tourner avec lui, sinon l'écran se contredit : le
+ * décor, les calques animés, le chargement, les fenêtres, le message, et la
+ * tuile qui suit le doigt. Les fenêtres modales vivent dans la couche
+ * supérieure, hors de toute transformation héritée : elles portent donc la
+ * leur.
+ */
 
-/* Même seuil que la mise en page couchée, et la même raison : en dessous de
-   560 px de haut il n'y a plus de place pour un plateau carré et son
-   chevalet. Le pointeur grossier distingue l'appareil qu'on tourne de la
-   fenêtre qu'on redimensionne : sur un ordinateur, demander de tourner
-   l'écran n'aurait pas de sens. Une tablette couchée, elle, dépasse
-   largement ce seuil et garde sa mise en page.
-
-   L'ouverture et la fermeture sont faites en JavaScript (voir `main.js`) :
-   une fenêtre modale ne s'ouvre pas en CSS. */
-.paysage {
-  width: 100%;
-  max-width: none;
-  height: 100%;
-  max-height: none;
-  margin: 0;
-  padding: 24px;
-  border: 0;
-  display: grid;
-  place-content: center;
-  justify-items: center;
-  gap: 10px;
-  text-align: center;
-  background: var(--bg);
-  color: var(--text);
+/* Les pleins écrans : la hauteur de la fenêtre devient leur largeur, et
+   l'origine en coin permet de les rabattre d'un seul geste. */
+html[data-tourne] .app,
+html[data-tourne] .anime,
+html[data-tourne] .bulles,
+html[data-tourne] .loader,
+html[data-tourne] body::before,
+html[data-tourne] body::after {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100dvh;
+  height: 100dvw;
+  transform-origin: top left;
 }
 
-.paysage::backdrop {
-  background: var(--bg);
+html[data-tourne='90'] .app,
+html[data-tourne='90'] .anime,
+html[data-tourne='90'] .bulles,
+html[data-tourne='90'] .loader,
+html[data-tourne='90'] body::before,
+html[data-tourne='90'] body::after {
+  transform: translateX(100dvw) rotate(90deg);
 }
 
-.paysage h2 {
-  margin: 0;
-  font-size: 1.1rem;
+html[data-tourne='-90'] .app,
+html[data-tourne='-90'] .anime,
+html[data-tourne='-90'] .bulles,
+html[data-tourne='-90'] .loader,
+html[data-tourne='-90'] body::before,
+html[data-tourne='-90'] body::after {
+  transform: translateY(100dvh) rotate(-90deg);
 }
 
-.paysage .sheet-text {
-  margin: 0;
-  max-width: 34ch;
-  font-size: 0.86rem;
-  color: var(--text-dim);
+/* Le plateau se calcule sur la hauteur de la fenêtre : tournée, c'est la
+   largeur de l'écran qui joue ce rôle. */
+html[data-tourne] .app {
+  --board-max: min(100%, calc(100dvw - 310px));
 }
 
-.paysage svg {
-  width: 44px;
-  height: 44px;
-  color: var(--gold);
-  stroke-width: 1.6;
+/* Les fenêtres et le message tournent sur eux-mêmes : centrés, ils le
+   restent. Leur largeur se borne à la hauteur de l'écran, qui est ce dont
+   elles disposent une fois tournées. */
+html[data-tourne='90'] dialog,
+html[data-tourne='90'] .drag-ghost {
+  rotate: 90deg;
 }
 
-.paysage .arc {
-  opacity: 0.75;
+html[data-tourne='-90'] dialog,
+html[data-tourne='-90'] .drag-ghost {
+  rotate: -90deg;
 }
 
-/* Le téléphone se redresse, en boucle : le geste demandé se montre mieux
-   qu'il ne s'explique. */
-@media (prefers-reduced-motion: no-preference) {
-  .paysage .tel {
-    transform-origin: 12px 12px;
-    animation: redresse 2.6s ease-in-out infinite;
-  }
+html[data-tourne] .sheet {
+  width: min(420px, calc(100dvh - 24px));
+  max-height: calc(100dvw - 24px);
 }
 
-@keyframes redresse {
-  0%, 20% { transform: rotate(-90deg); }
-  45%, 75% { transform: rotate(0deg); }
-  100% { transform: rotate(-90deg); }
+/* Le message, lui, n'a besoin de rien : il est dans le jeu, sa position fixe
+   se résout contre le jeu tourné, et il reste au-dessus du chevalet. Seule
+   sa largeur se borne à ce dont il dispose, la hauteur de l'écran. */
+html[data-tourne] .toast {
+  max-width: calc(100dvh - 32px);
 }

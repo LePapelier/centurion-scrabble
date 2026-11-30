@@ -97,44 +97,43 @@ function veillerSurLeDictionnaire(app, empreinte) {
 const MAJ_KEY = 'centurion:dict-maj';
 
 /**
- * Le téléphone couché n'a pas la place du jeu : on demande à le redresser.
+ * Le téléphone couché : c'est le jeu qui tourne, pas le joueur.
+ *
+ * La mise en page verticale suppose un écran plus haut que large. Couché, un
+ * téléphone n'offre que 390 px de haut, et tout ce qu'on peut y faire est
+ * disproportionné. On fait donc pivoter le jeu d'un quart de tour : il garde
+ * sa mise en page, la longueur de l'écran lui sert de hauteur, et le plateau
+ * reprend sa taille. C'est aussi ce qu'on veut quand le téléphone a basculé
+ * tout seul parce qu'on s'est allongé : l'image, elle, ne bascule pas.
  *
  * Le seuil est celui de la mise en page couchée, 560 px de haut, et le
  * pointeur grossier distingue l'appareil qu'on tourne de la fenêtre qu'on
- * redimensionne — sur un ordinateur, demander de tourner l'écran n'aurait
- * pas de sens, et la mise en page couchée y reste. Une tablette couchée
- * dépasse largement le seuil et garde la sienne.
+ * redimensionne — sur un ordinateur on ne tourne rien, et la mise en page
+ * couchée y reste. Une tablette couchée dépasse largement le seuil et garde
+ * la sienne.
  *
- * C'est une fenêtre modale : elle passe au-dessus des autres, celle de fin de
- * partie comprise, et le navigateur rend inerte tout ce qui est derrière.
- * Échap ne la referme pas — il n'y a rien à refermer tant que l'appareil est
- * couché. Rien n'est installé si la boîte manque, ce qui laisse le jeu
- * utilisable dans un navigateur qui ne la connaîtrait pas.
+ * Le sens compte : `screen.orientation.angle` dit de combien l'image a déjà
+ * tourné, on applique l'inverse. Sans cela le jeu serait à l'envers une fois
+ * sur deux. L'angle manque sur les navigateurs qui ignorent l'API : on prend
+ * alors le quart de tour le plus courant, qui remet le haut du téléphone à
+ * gauche.
+ *
+ * Le reste est en CSS, posé sur `<html>` : voir `[data-tourne]`.
  */
 function veillerSurLOrientation() {
-  const boite = document.getElementById('paysage');
-  if (typeof boite?.showModal !== 'function') return;
-
   const couche = window.matchMedia('(orientation: landscape) and (max-height: 560px) and (pointer: coarse)');
+
   const appliquer = () => {
-    if (couche.matches && !boite.open) boite.showModal();
-    else if (!couche.matches && boite.open) boite.close();
+    if (!couche.matches) {
+      delete document.documentElement.dataset.tourne;
+      return;
+    }
+    const angle = screen.orientation?.angle ?? window.orientation ?? 90;
+    document.documentElement.dataset.tourne = angle === 270 || angle === -90 ? '90' : '-90';
   };
-  boite.addEventListener('cancel', (event) => event.preventDefault());
+
   couche.addEventListener('change', appliquer);
-
-  // Dans la couche supérieure, le dernier ouvert est au-dessus : une fenêtre
-  // ouverte après celle-ci lui passerait devant — le tirage au sort le fait,
-  // il s'ouvre une fois le dictionnaire chargé. On se remet donc devant à
-  // chaque ouverture, sans toucher à la fenêtre cachée, qui attend derrière
-  // que l'appareil soit redressé.
-  new MutationObserver((mutations) => {
-    if (!boite.open) return;
-    if (!mutations.some((m) => m.target !== boite && m.target.open)) return;
-    boite.close();
-    boite.showModal();
-  }).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['open'] });
-
+  screen.orientation?.addEventListener?.('change', appliquer);
   appliquer();
 }
 

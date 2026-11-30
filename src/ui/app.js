@@ -651,8 +651,11 @@ export class App {
     // l'ordre reste stable pendant que le joueur complète son mot, ce qui
     // laisse les déplacements se faire en transition plutôt qu'en saut.
     const words = [...verdict.words].sort((a, b) => b.cells.length - a.cells.length);
-    const board = this.boardEl.getBoundingClientRect();
-    const pad = Math.max(2, board.width * 0.006);
+    // Coordonnées locales, prises sur la mise en page et non sur l'écran : le
+    // halo se pose dans le repère du plateau, et ce repère tourne avec lui
+    // quand l'appareil est couché. Des rectangles d'écran donneraient des
+    // écarts justes à l'endroit et faux à quatre-vingt-dix degrés.
+    const pad = Math.max(2, this.boardEl.offsetWidth * 0.006);
 
     const wasHidden = this.halos[0].hidden;
     // Emprises des halos, retenues pour y poser le score ensuite.
@@ -660,20 +663,21 @@ export class App {
 
     words.forEach((word, rank) => {
       const halo = this.haloAt(rank);
-      const first = this.cells[word.cells[0]].getBoundingClientRect();
-      const last = this.cells[word.cells[word.cells.length - 1]].getBoundingClientRect();
+      const first = this.cells[word.cells[0]];
+      const last = this.cells[word.cells[word.cells.length - 1]];
+      const gauche = first.offsetLeft - pad;
+      const haut = first.offsetTop - pad;
+      const droite = last.offsetLeft + last.offsetWidth + pad;
+      const bas = last.offsetTop + last.offsetHeight + pad;
       // Les dimensions sont posées avant l'affichage : une apparition ne doit
       // pas déclencher la transition de déplacement.
-      halo.style.left = `${first.left - board.left - pad}px`;
-      halo.style.top = `${first.top - board.top - pad}px`;
-      halo.style.width = `${last.right - first.left + pad * 2}px`;
-      halo.style.height = `${last.bottom - first.top + pad * 2}px`;
+      halo.style.left = `${gauche}px`;
+      halo.style.top = `${haut}px`;
+      halo.style.width = `${droite - gauche}px`;
+      halo.style.height = `${bas - haut}px`;
       halo.hidden = false;
 
-      emprises.push({
-        haut: first.top - board.top - pad,
-        droite: last.right - board.left + pad,
-      });
+      emprises.push({ haut, droite });
     });
 
     // Le score se pose au coin haut-droit de la bande la plus haute de
@@ -1675,7 +1679,7 @@ export class App {
         this.refresh();
         return;
       }
-      this.reorderRack(origin.rackIndex, this.rackDropIndex(x));
+      this.reorderRack(origin.rackIndex, this.rackDropIndex(x, y));
       return;
     }
 
@@ -1687,11 +1691,22 @@ export class App {
    * Les emplacements vides comptent : leur index correspond toujours à celui
    * du chevalet, même quand des tuiles sont posés sur le plateau.
    */
-  rackDropIndex(x) {
+  rackDropIndex(x, y) {
     const slots = [...$('rack').children];
+    if (slots.length === 0) return 0;
+    // L'axe du chevalet se déduit de ses emplacements eux-mêmes : à
+    // l'horizontale d'ordinaire, à la verticale quand l'écran est tourné. Le
+    // sens aussi — tourné d'un côté, le premier emplacement est en bas.
+    const premier = slots[0].getBoundingClientRect();
+    const dernier = slots[slots.length - 1].getBoundingClientRect();
+    const vertical = Math.abs(dernier.top - premier.top) > Math.abs(dernier.left - premier.left);
+    const croissant = vertical ? dernier.top >= premier.top : dernier.left >= premier.left;
+    const position = vertical ? y : x;
+
     for (let i = 0; i < slots.length; i++) {
       const box = slots[i].getBoundingClientRect();
-      if (x < box.left + box.width / 2) return i;
+      const milieu = vertical ? box.top + box.height / 2 : box.left + box.width / 2;
+      if (croissant ? position < milieu : position > milieu) return i;
     }
     return slots.length;
   }
@@ -1720,7 +1735,8 @@ export class App {
     // y téléporter.
     const departs = new Map();
     for (const tile of $('rack').querySelectorAll('.rack-tile')) {
-      departs.set(Number(tile.dataset.rackIndex), tile.getBoundingClientRect().left);
+      const box = tile.getBoundingClientRect();
+      departs.set(Number(tile.dataset.rackIndex), { x: box.left, y: box.top });
     }
 
     const order = rack.map((_, i) => i);
@@ -1754,7 +1770,13 @@ export class App {
    * La tuile déplacée en est exclue : elle vient d'être lâchée à destination, le
    * faire repartir de son ancienne place donnerait un aller-retour.
    *
-   * @param {Map<number, number>} departs ancien index → abscisse d'origine
+   * Le départ est relevé à l'écran, en deux coordonnées, mais la tuile se
+   * translate dans son propre repère — et dans ce repère le chevalet est
+   * toujours horizontal, même quand l'écran est tourné. Le glissement est
+   * donc toujours un `translateX` ; seule la mesure change d'axe, et de signe
+   * selon le sens de la rotation.
+   *
+   * @param {Map<number, {x: number, y: number}>} departs ancien index → point
    * @param {Map<number, number>} provenance nouvel index → ancien index
    * @param {number} deplace nouvel index de la tuile que l'on vient de lâcher
    */
@@ -1768,7 +1790,9 @@ export class App {
       const depart = departs.get(provenance.get(index));
       if (depart === undefined) continue;
 
-      const ecart = depart - tile.getBoundingClientRect().left;
+      const box = tile.getBoundingClientRect();
+      const sens = Number(document.documentElement.dataset.tourne ?? 0);
+      const ecart = sens === 0 ? depart.x - box.left : (depart.y - box.top) * Math.sign(sens);
       if (Math.abs(ecart) < 1) continue;
 
       tile.animate(
