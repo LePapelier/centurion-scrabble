@@ -1064,3 +1064,77 @@ quads
 # isolée, et c'est 1mot.net qui tranche.
 skyr
 skyrs
+
+# Signalé refusé à tort : CLAY, la cible d'argile du tir au vol, et son
+# pluriel. Le témoin ODS 8 les porte tous les deux, 1mot.net les donne
+# valides — quinze et seize points — et aucun des deux lexiques de source ne
+# les a. Ce n'est donc pas un trou du témoin, juste un manque des sources.
+#
+# Le balayage du préfixe en a sorti soixante-trois autres dans le même cas :
+# le paradigme entier de CLASHER (vérifié sur 1mot.net), CLASICO et
+# CLASSICO, CLAUSTRO, CLARK, CLARKIA, CLAYTONIE, CLAVELIN, CLASSARD,
+# CLAIRURE, CLAMEAU et le pluriel de CLAUSTRUM. Quatre autres mots du
+# témoin restent hors du jeu, mais sans conséquence : CLASSIFICATOIRES,
+# CLASSIFICATRICES, CLAQUEMURASSIONS et CLAQUEMURERAIENT font seize lettres,
+# une de trop pour tenir sur la grille.
+clairure
+clairures
+clameau
+clameaux
+clark
+clarkia
+clarkias
+clarks
+clasha
+clashai
+clashaient
+clashais
+clashait
+clashames
+clashant
+clashas
+clashasse
+clashassent
+clashasses
+clashassiez
+clashassions
+clashat
+clashates
+clashe
+clashee
+clashees
+clashent
+clasher
+clashera
+clasherai
+clasheraient
+clasherais
+clasherait
+clasheras
+clasherent
+clasherez
+clasheriez
+clasherions
+clasherons
+clasheront
+clashez
+clashiez
+clashions
+clashons
+clasico
+clasicos
+classard
+classarde
+classardes
+classards
+classico
+classicos
+claustro
+claustros
+claustrums
+clavelin
+clavelins
+clay
+clays
+claytonie
+claytonies
