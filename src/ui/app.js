@@ -100,7 +100,6 @@ const THEMES = [
   },
 ];
 const NAME_KEY = 'centurion-scrabble/nom';
-const SON_KEY = 'centurion-scrabble/son';
 /** Nom montré à l'adversaire quand le joueur n'en a choisi aucun. */
 const DEFAULT_NAME = 'Joueur';
 /**
@@ -251,17 +250,11 @@ export class App {
      * absence, le son est actif — c'est un jeu, et le bouton est en évidence
      * dans l'en-tête pour qui préfère le silence.
      */
-    let sonActif = true;
-    try {
-      sonActif = localStorage.getItem(SON_KEY) !== 'off';
-    } catch {
-      /* stockage indisponible : on garde le réglage par défaut */
-    }
     /* Le thème est déjà posé sur `<html>` par le script de l'en-tête : on le
        lit là plutôt que de relire le stockage, et le son part de la bonne
-       matière dès le premier claquement. */
+       matière dès la première fois qu'il se fait entendre. */
     this.theme = document.documentElement.dataset.theme || 'classique';
-    this.sons = new Sons(sonActif, this.theme);
+    this.sons = new Sons(this.theme);
     this.sons.surveiller();
 
     /** Rejeu de fin de partie : null tant qu'on n'y est pas entré. */
@@ -1176,7 +1169,6 @@ export class App {
 
       for (const carte of cartes) {
         carte.querySelector('.tirage-carte').classList.add('ouverte');
-        this.sons.jouer('pose');
         await this.attendreTirage(340);
       }
       if (perime()) return;
@@ -1648,7 +1640,6 @@ export class App {
           // Sur une case occupée, poser écrase la pose en attente : sa tuile
           // n'est plus référencé, et le chevalet le reprend de lui-même.
           this.placeTile(index, origin.rackIndex);
-          this.sons.jouer('pose');
           return;
         }
       } else if (index === origin.index) {
@@ -1660,7 +1651,6 @@ export class App {
         this.pending.delete(origin.index);
         this.pending.set(index, tile);
         this.cursor = null;
-        this.sons.jouer('pose');
         this.refresh();
         return;
       } else if (swap) {
@@ -1669,7 +1659,6 @@ export class App {
         this.pending.set(origin.index, this.pending.get(index));
         this.pending.set(index, moved);
         this.cursor = null;
-        this.sons.jouer('pose');
         this.refresh();
         return;
       }
@@ -2179,24 +2168,6 @@ export class App {
     $('btn-shuffle').onclick = () => this.shuffleRack();
     $('btn-hint').onclick = () => this.askHint();
 
-    const boutonSon = $('btn-sound');
-    const majSon = () => {
-      boutonSon.setAttribute('aria-pressed', String(this.sons.actifs));
-      boutonSon.setAttribute('aria-label', this.sons.actifs ? 'Couper le son' : 'Rétablir le son');
-    };
-    majSon();
-    boutonSon.onclick = () => {
-      this.sons.actifs = !this.sons.actifs;
-      majSon();
-      try {
-        localStorage.setItem(SON_KEY, this.sons.actifs ? 'on' : 'off');
-      } catch {
-        /* le réglage vaudra pour cette session seulement */
-      }
-      // Un aperçu immédiat : rallumer sans rien entendre laisse dans le doute.
-      if (this.sons.actifs) this.sons.jouer('pose');
-    };
-
     // Mêmes actions que le menu « ⋯ », présentées en clair sur grand écran.
     $('btn-exchange-wide').onclick = () => this.startExchange();
     $('btn-pass-wide').onclick = () => this.passTurn();
@@ -2296,7 +2267,6 @@ export class App {
       const verdict = validateMove(this.game.board, this.placements(), this.dawg);
       if (!verdict.ok) {
         this.toast(verdict.reason, 'error');
-        this.sons.jouer('refus');
         return;
       }
       this.sendIntent({ t: 'play', placements: this.placements() });
@@ -2309,7 +2279,6 @@ export class App {
     const result = this.game.play(this.placements(), this.dawg);
     if (!result.ok) {
       this.toast(result.reason, 'error');
-      this.sons.jouer('refus');
       return;
     }
 
@@ -2324,7 +2293,6 @@ export class App {
       result.bingo ? `Scrabble ! ${words} +${result.score}` : `${words} +${result.score}`,
       'good',
     );
-    this.sons.jouer(result.bingo ? 'scrabble' : 'coup');
     if (result.bingo) this.replay(this.boardEl, 'bingo');
     this.jugerOptimalite(depart, result.score, result.bingo);
 
@@ -2398,7 +2366,6 @@ export class App {
       return;
     }
     this.toast(`${tiles.length} tuile${tiles.length > 1 ? 's' : ''} échangée${tiles.length > 1 ? 's' : ''}.`);
-    this.sons.jouer('echange');
     this.save();
     this.render();
     this.broadcast();
@@ -2502,12 +2469,10 @@ export class App {
     // joueur du seul coup qui lui restait.
     if (this.game.bagCount > 0) {
       this.toast('Aucun coup possible. Échangez des tuiles.');
-      this.sons.jouer('refus');
       return;
     }
 
     this.toast('Aucun coup possible et sac vide. Tour passé.');
-    this.sons.jouer('refus');
     await new Promise((r) => setTimeout(r, BLOCAGE_MS));
 
     // Une dernière fois : le tour a pu changer pendant ce délai.
@@ -2839,7 +2804,7 @@ export class App {
   /** Salue un coup optimal. */
   feliciter(texte = FELICITATION, variante = '') {
     this.toast(texte, `best ${variante}`.trim());
-    this.sons.jouer('optimal');
+    this.sons.centurion();
     this.etinceler();
     // L'adversaire enchaîne aussitôt et son propre message chasserait
     // celui-ci : on lui demande de patienter le temps qu'on le lise.
@@ -2967,13 +2932,9 @@ export class App {
       if (result.ok) {
         this.revealCells = [...this.game.lastMoveCells];
         this.revealKind = 'land';
-        // Les tuiles se révèlent un à un : les claquements suivent le même pas,
-        // et l'on entend la longueur du mot avant de l'avoir lu.
-        this.sons.jouerSerie('adverse', this.revealCells.length, REVEAL_STEP_MS);
         const words = result.words.map((w) => w.word).join(', ');
         this.toast(result.bingo ? `${name} scrabble : ${words} (+${result.score})` : `${name} : ${words} (+${result.score})`);
         if (result.bingo) {
-          this.sons.jouer('scrabble', (this.revealCells.length * REVEAL_STEP_MS) / 1000);
           this.replay(this.boardEl, 'bingo');
         }
       } else {
@@ -2984,7 +2945,6 @@ export class App {
     } else if (decision.type === 'exchange') {
       const result = this.game.exchange(decision.tiles);
       if (!result.ok) this.game.pass();
-      this.sons.jouer('echange');
       this.toast(`${name} échange ${decision.tiles.length} tuile${decision.tiles.length > 1 ? 's' : ''}.`);
     } else {
       this.game.pass();
@@ -3040,7 +3000,6 @@ export class App {
       coups.length === 0 || coups.some((c) => c.type === 'play' && !Array.isArray(c.placements));
 
     $('end-dialog').showModal();
-    this.sons.jouer(this.game.winner === HUMAN ? 'victoire' : 'defaite');
     if (this.mode !== 'solo') return;
     try {
       localStorage.removeItem(STORAGE_KEY);
@@ -3157,11 +3116,6 @@ export class App {
   wiggleBrand() {
     const tiles = [...document.querySelectorAll('.brand-tile')];
 
-    // Le son passe avant le garde-fou : qui demande moins d'animations n'a
-    // pas demandé moins de surprises, et sans lui l'œuf de Pâques n'existe
-    // plus du tout pour cette personne. Le nombre de lettres et leur décalage
-    // partent avec, pour qu'une lame de xylophone tombe sur chacune.
-    this.sons.jouer('logo', 0, { lettres: tiles.length, pas: BRAND_WAVE_STEP_MS });
     if (reducedMotion.matches) return;
 
     tiles.forEach((tile, i) => {
@@ -3425,7 +3379,6 @@ export class App {
         if (this.mode !== 'guest') return;
         this.busy = false;
         this.toast(String(message.reason ?? 'Coup refusé.'), 'error');
-        this.sons.jouer('refus');
         this.refresh();
         return;
 
@@ -3570,7 +3523,6 @@ export class App {
           ? `Scrabble de ${name} ! ${words} +${result.score}`
           : `${name} : ${words} +${result.score}`,
       );
-      this.sons.jouerSerie('adverse', this.revealCells.length, REVEAL_STEP_MS);
       if (result.bingo) this.replay(this.boardEl, 'bingo');
     } else if (message.t === 'exchange') {
       this.toast(`${name} a échangé des tuiles.`);
@@ -3629,7 +3581,6 @@ export class App {
       this.revealCells = [...(snap.lastMoveCells ?? [])];
       this.revealKind = 'land';
       if (entry.type === 'play') {
-        this.sons.jouerSerie('adverse', this.revealCells.length, REVEAL_STEP_MS);
         const words = entry.words.join(', ');
         this.toast(
           entry.bingo
@@ -3637,11 +3588,9 @@ export class App {
             : `${name} : ${words} +${entry.score}`,
         );
         if (entry.bingo) {
-          this.sons.jouer('scrabble', (this.revealCells.length * REVEAL_STEP_MS) / 1000);
           this.replay(this.boardEl, 'bingo');
         }
       } else if (entry.type === 'exchange') {
-        this.sons.jouer('echange');
         this.toast(`${name} a échangé des tuiles.`);
       } else {
         this.toast(`${name} passe son tour.`);
@@ -3709,7 +3658,6 @@ export class App {
     const open = $('chat-dialog').open;
     if (!mine && !open) {
       this.unread++;
-      this.sons.jouer('message');
     }
     if (!mine) this.showBubble(from, text);
     this.renderChat();
