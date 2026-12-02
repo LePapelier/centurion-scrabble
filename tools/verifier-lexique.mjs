@@ -5,6 +5,7 @@
  *   node tools/verifier-lexique.mjs                  → 2 à 5 lettres (~3 h 30)
  *   node tools/verifier-lexique.mjs --max=6          → jusqu'à 6 lettres (~9 h)
  *   node tools/verifier-lexique.mjs --suspects       → seulement les douteux
+ *   node tools/verifier-lexique.mjs --liste=mots.txt → une liste précise
  *   node tools/verifier-lexique.mjs --exclusions     → relit ce qu'on a écarté
  *   node tools/verifier-lexique.mjs --simuler        → sans réseau, pour essayer
  *
@@ -21,6 +22,9 @@
  * Le script n'écrit jamais dans le dictionnaire. Il produit un rapport, à
  * relire avant de reporter quoi que ce soit : une erreur d'analyse effacerait
  * sinon des mots justes en silence.
+ *
+ * Node n'envoie pas ses requêtes au mandataire de lui-même : derrière un
+ * proxy, lancer avec NODE_USE_ENV_PROXY=1.
  *
  * Il est poli et reprenable : une pause entre deux requêtes, un cache sur
  * disque qui évite de redemander ce qu'on sait déjà, et un arrêt propre au
@@ -55,6 +59,9 @@ const LIMITE = Number(opt('limite', Infinity));
    net perdrait le cache non sauvegardé. */
 const MINUTES = Number(opt('minutes', Infinity));
 const SUSPECTS = drapeau('suspects');
+/* Une liste de mots à vérifier, un par ligne : de quoi viser exactement les
+   entrées qui restent en suspens — là où le témoin ODS ne tranche pas. */
+const LISTE = opt('liste', null);
 const EXCLUSIONS = drapeau('exclusions');
 const SIMULER = drapeau('simuler');
 
@@ -93,6 +100,14 @@ function motsExclus() {
 }
 
 function aVerifier() {
+  if (LISTE) {
+    // La liste fait la portée : ni longueur ni provenance ne la limitent.
+    const mots = [...new Set(
+      readFileSync(LISTE, 'utf8').split(/\s+/).map(plier).filter((m) => /^[A-Z]{2,15}$/.test(m)),
+    )].sort((a, b) => a.length - b.length || a.localeCompare(b));
+    return { mots, attendu: 'valide', quoi: `${mots.length} mots de la liste ${LISTE}` };
+  }
+
   if (EXCLUSIONS) {
     // Ici l'attendu est « invalide » : on cherche ce qu'on a écarté à tort.
     const mots = [...new Set(motsExclus())].filter((m) => m.length >= MIN && m.length <= MAX);
@@ -182,7 +197,9 @@ async function demander(mot) {
 
 const cache = existsSync(CACHE) ? JSON.parse(readFileSync(CACHE, 'utf8')) : {};
 const { mots, attendu, quoi } = aVerifier();
-const restants = mots.filter((m) => !cache[m]);
+/* Un « inconnu » n'est pas un verdict : le site n'a pas répondu, ou pas
+   comme attendu. On le redemande à la prochaine exécution. */
+const restants = mots.filter((m) => !cache[m] || cache[m] === 'inconnu');
 
 console.log(`À vérifier : ${quoi}`);
 console.log(`Déjà en cache : ${mots.length - restants.length}`);
