@@ -1,8 +1,8 @@
 {
   "source": "Morphalou 3.1 (ATILF/CNRS, LGPL-LR) réuni à an-array-of-french-words (MIT, Dicollecte)",
-  "words": 641850,
-  "common": 311043,
-  "nodes": 87301,
-  "edges": 213097,
-  "builtAt": "2026-12-01T16:58:48.062Z"
+  "words": 402466,
+  "common": 298879,
+  "nodes": 53321,
+  "edges": 129801,
+  "builtAt": "2026-12-02T10:51:13.593Z"
 }

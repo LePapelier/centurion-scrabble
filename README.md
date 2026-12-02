@@ -49,7 +49,7 @@ certains réseaux d'entreprise bloquent WebRTC.
 
 ## Dictionnaire
 
-Le lexique compte 641 239 formes, filtré aux mots jouables : 2 à 15 lettres,
+Le lexique compte 402 466 formes, filtré aux mots jouables : 2 à 15 lettres,
 accents retirés, noms propres exclus.
 
 Sa source est **Morphalou 3.1** (ATILF/CNRS), sous licence **LGPL-LR**, dans
@@ -69,9 +69,24 @@ et le signale.
 
 Ce n'est pas l'ODS, qui est une base protégée : tout produit numérique
 conforme à l'ODS suppose une licence auprès de Larousse. Morphalou est un
-lexique de langue, pas une liste de Scrabble — il diverge dans les deux sens.
-`data/supplement.txt` (ajouts) et `data/exclusions.txt` (retraits) rattrapent
-l'écart au fil des parties ; ils sont appliqués dans tous les cas.
+lexique de langue, pas une liste de Scrabble, et il diverge dans les deux
+sens : il conjugue tout ce qu'il prend pour un verbe, et il ignore le
+vocabulaire propre à la compétition. Brut, il acceptait 262 602 formes que
+l'ODS ne connaît pas, et refusait 23 077 mots que l'ODS admet.
+
+`data/supplement.txt` (ajouts) et `data/exclusions.txt` (retraits) comblent
+l'écart, et ils sont appliqués dans tous les cas. Leur contenu a été établi
+en confrontant le lexique à la liste ODS 8 du paquet `scrabble-dictionary`
+(MIT) : restreinte aux mots jouables, elle compte 402 325 entrées, le compte
+exact de l'ODS 8, ce qui en fait un témoin digne de confiance. Les mots que
+le témoin ne tranche pas — ceux dont il pourrait avoir perdu la forme, ou que
+l'ODS a ajoutés depuis — sont passés un par un par 1mot.net
+(`npm run dict:verifier`). Le lexique livré contient donc le témoin en
+entier, plus 141 formes qu'il omet et que 1mot.net valide, chacune justifiée
+en commentaire.
+
+Les deux fichiers portent la décision : rien de ce qui figure dans
+`supplement.txt` n'est jamais retiré.
 
 Pour utiliser une liste personnelle — un fichier d'un mot par ligne :
 
