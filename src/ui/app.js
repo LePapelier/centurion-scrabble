@@ -2590,6 +2590,9 @@ export class App {
     $('actions').hidden = true;
     $('exchange-bar').hidden = true;
     $('rejeu').hidden = false;
+    // Le rejeu étant lui-même l'historique, la feuille de style retire le
+    // bouton qui déplie l'autre.
+    document.documentElement.dataset.rejeu = '';
     this.render();
   }
 
@@ -2606,6 +2609,7 @@ export class App {
     this.rejeu = null;
     $('rejeu').hidden = true;
     $('actions').hidden = false;
+    delete document.documentElement.dataset.rejeu;
   }
 
   /** Va au coup demandé, en restant dans les bornes. */

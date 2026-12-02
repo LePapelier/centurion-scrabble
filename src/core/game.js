@@ -50,18 +50,23 @@ function freshBag() {
  *
  * Chacun tire une tuile : la plus proche de A l'emporte, et un joker passe
  * devant toutes les lettres. En cas d'égalité, les ex æquo retirent entre eux.
- * Les tuiles tirées retournent au sac, qui est rebattu, avant que les
- * chevalets soient servis — elles doivent pouvoir ressortir ensuite, comme au
- * jeu de table.
+ * Chacun garde la lettre qu'il a tirée : elle ouvre son chevalet. Celui qui
+ * retire — les ex æquo d'un tour indécis — remet la sienne au sac avant, et le
+ * sac est rebattu, exactement comme à table ; il reste donc une tuile par
+ * siège quand le tirage s'achève, la dernière que chacun a sortie.
  *
  * @param {number[]} bag le sac, modifié sur place
  * @param {number} joueurs nombre de joueurs autour de la table
- * @returns {{premier: number, tours: {siege: number, lettre: number}[][]}}
- *   le siège qui commence, et le détail de chaque tour de tirage — le dernier
- *   étant celui qui a départagé.
+ * @returns {{premier: number, tours: {siege: number, lettre: number}[][],
+ *   gardees: (number|null)[]}} le siège qui commence, le détail de chaque tour
+ *   de tirage — le dernier étant celui qui a départagé — et la lettre que
+ *   chaque siège conserve.
  */
 function tirerAuSort(bag, joueurs) {
   const tours = [];
+  /* La lettre que chaque siège a en main. Elle n'est pas rendue au sac : le
+     chevalet s'ouvrira sur elle. */
+  const gardees = new Array(joueurs).fill(null);
   let candidats = Array.from({ length: joueurs }, (_, i) => i);
   // Le joker avant le A, puis l'ordre alphabétique.
   const rang = (lettre) => (lettre === BLANK ? -1 : lettre);
@@ -71,12 +76,20 @@ function tirerAuSort(bag, joueurs) {
   for (let garde = 0; garde < 20 && candidats.length > 1; garde++) {
     const tour = candidats.map((siege) => ({ siege, lettre: bag.pop() }));
     tours.push(tour);
-    for (const { lettre } of tour) bag.push(lettre);
-    shuffle(bag);
+    for (const { siege, lettre } of tour) gardees[siege] = lettre;
     const meilleur = Math.min(...tour.map((t) => rang(t.lettre)));
     candidats = tour.filter((t) => rang(t.lettre) === meilleur).map((t) => t.siege);
+    // Un tour indécis se rejoue : ceux qui retirent rendent leur tuile, et
+    // le sac est rebattu pour que la suivante puisse être n'importe laquelle.
+    if (candidats.length > 1) {
+      for (const siege of candidats) {
+        bag.push(gardees[siege]);
+        gardees[siege] = null;
+      }
+      shuffle(bag);
+    }
   }
-  return { premier: candidats[0] ?? 0, tours };
+  return { premier: candidats[0] ?? 0, tours, gardees };
 }
 
 export function rackValue(rack) {
@@ -145,13 +158,17 @@ export class Game {
     // Qui commence se tire à la lettre, comme au vrai jeu. `firstPlayer` reste
     // pour les cas où le siège est déjà connu — une reprise, ou un invité qui
     // reçoit la table de l'hôte : le tirage a eu lieu, il ne se rejoue pas.
+    /* Les lettres du tirage, à servir en tête de chevalet. Vide pour une
+       partie dont le tirage a déjà eu lieu : les chevalets viennent avec. */
+    let gardees = [];
     if (options.firstPlayer !== undefined) {
       this.current = options.firstPlayer;
       this.tirage = options.tirage ?? null;
     } else {
-      const { premier, tours } = tirerAuSort(this.bag, this.players.length);
-      this.current = premier;
-      this.tirage = tours;
+      const tire = tirerAuSort(this.bag, this.players.length);
+      this.current = tire.premier;
+      this.tirage = tire.tours;
+      gardees = tire.gardees;
     }
     this.history = [];
     this.scorelessTurns = 0;
@@ -160,7 +177,13 @@ export class Game {
     this.ending = null;
     this.lastMoveCells = [];
 
-    this.players.forEach((player) => this.refill(player));
+    // La lettre tirée d'abord, le reste du chevalet ensuite.
+    this.players.forEach((player, siege) => {
+      if (gardees[siege] !== null && gardees[siege] !== undefined) {
+        player.rack.push(gardees[siege]);
+      }
+      this.refill(player);
+    });
   }
 
   /* ---------------------------------------------------------------- */

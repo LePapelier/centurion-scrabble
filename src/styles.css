@@ -1927,6 +1927,12 @@ svg {
 
 .log-panel { flex: none; }
 
+/* Pendant le rejeu, la barre de transport est l'historique : le bouton qui
+   déplie l'autre ferait double emploi, juste au-dessous. Sur grand écran le
+   panneau reste — il n'y est plus un bouton mais la colonne de droite, et
+   son titre ne déplie rien (voir la requête de fin de fichier). */
+html[data-rejeu] .log-panel { display: none; }
+
 .log-toggle {
   display: flex;
   align-items: center;
@@ -2818,7 +2824,8 @@ svg {
 
   /* Le panneau latéral occupe toute la hauteur : l'historique défile en son
      sein, l'abandon reste ancré en pied. */
-  .log-panel {
+  .log-panel,
+  html[data-rejeu] .log-panel {
     grid-area: side;
     display: flex;
     flex-direction: column;
@@ -3436,25 +3443,15 @@ kbd {
   -webkit-backface-visibility: hidden;
 }
 
-/* Le dos : la même tuile, vue de l'autre côté. Pas de lettre, et un losange
-   à peine marqué — sans lui, le retournement ne se verrait pas. */
+/* Le dos : la même tuile, vue de l'autre côté, et rien dessus. Le
+   retournement se lit à la perspective et à la lettre qui apparaît ; une
+   marque au dos n'y ajoutait qu'un ornement. */
 .tirage-dos {
   position: absolute;
   inset: 0;
   border-radius: calc(100cqw * var(--tuile-arrondi));
   background: var(--tuile-face);
   box-shadow: var(--tuile-ombre), var(--tuile-biseau);
-}
-
-.tirage-dos::after {
-  content: '';
-  position: absolute;
-  inset: 32%;
-  border: 1px solid currentColor;
-  border-radius: 2px;
-  color: var(--tile-text);
-  opacity: 0.16;
-  transform: rotate(45deg);
 }
 
 /* La face : la tuile du chevalet telle quelle, retournée pour se présenter
