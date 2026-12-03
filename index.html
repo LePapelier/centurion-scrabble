@@ -35,6 +35,30 @@
     </script>
   </head>
   <body>
+    <!-- Jeu d'icônes Lucide (ISC), posé une fois et appelé par <use>. Les
+         contours viennent des fichiers officiels : aucune approximation
+         redessinée à la main, et un seul endroit à corriger. -->
+    <svg class="sprite" aria-hidden="true" focusable="false">
+    <symbol id="i-tchat" viewBox="0 0 24 24"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719" /></symbol>
+    <symbol id="i-joueurs" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></symbol>
+    <symbol id="i-rejouer" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
+    <symbol id="i-reglages" viewBox="0 0 24 24"><path d="M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915" /> <circle cx="12" cy="12" r="3" /></symbol>
+    <symbol id="i-melanger" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4" /> <path d="m18 2 4 4-4 4" /> <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" /> <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" /> <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" /></symbol>
+    <symbol id="i-reprendre" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
+    <symbol id="i-indice" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="1" /> <circle cx="19" cy="12" r="1" /> <circle cx="5" cy="12" r="1" /></symbol>
+    <symbol id="i-debut" viewBox="0 0 24 24"><path d="M17.971 4.285A2 2 0 0 1 21 6v12a2 2 0 0 1-3.029 1.715l-9.997-5.998a2 2 0 0 1-.003-3.432z" /> <path d="M3 20V4" /></symbol>
+    <symbol id="i-precedent" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6" /></symbol>
+    <symbol id="i-suivant" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6" /></symbol>
+    <symbol id="i-fin" viewBox="0 0 24 24"><path d="M21 4v16" /> <path d="M6.029 4.285A2 2 0 0 0 3 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" /></symbol>
+    <symbol id="i-historique" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /> <path d="M12 7v5l4 2" /></symbol>
+    <symbol id="i-echanger" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4" /> <path d="M3 11v-1a4 4 0 0 1 4-4h14" /> <path d="m7 22-4-4 4-4" /> <path d="M21 13v1a4 4 0 0 1-4 4H3" /></symbol>
+    <symbol id="i-passer" viewBox="0 0 24 24"><path d="M10.029 4.285A2 2 0 0 0 7 6v12a2 2 0 0 0 3.029 1.715l9.997-5.998a2 2 0 0 0 .003-3.432z" /> <path d="M3 4v16" /></symbol>
+    <symbol id="i-abandonner" viewBox="0 0 24 24"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528" /></symbol>
+    <symbol id="i-envoyer" viewBox="0 0 24 24"><path d="M22 12H6" /> <path d="M3.1 5.43a1 1 0 0 1 1.28-1.35l17 7a1 1 0 0 1 0 1.84l-17 7a1 1 0 0 1-1.28-1.35l2.5-5.28a3 3 0 0 0 0-2.58z" /></symbol>
+    <symbol id="i-fermer" viewBox="0 0 24 24"><path d="M18 6 6 18" /> <path d="m6 6 12 12" /></symbol>
+    <symbol id="i-chevron-bas" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6" /></symbol>
+    </svg>
     <!-- Les grosses bulles d'Aqua, sur deux plans qui dérivent. Dessin fixe :
          c'est le calque entier qu'on déplace, pas ce qu'il contient. -->
     <div class="bulles" aria-hidden="true"></div>
@@ -71,15 +95,22 @@
         </h1>
         <span class="netchip" id="netchip" hidden></span>
         <div class="topbar-actions">
-          <button type="button" class="icon-button" id="btn-chat" aria-label="Tchat" hidden>
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 9.5 9.5 0 0 1-2.9-.4L3 21l1.6-4.7A8 8 0 0 1 3.6 12a8.4 8.4 0 0 1 8.4-8.4 8.4 8.4 0 0 1 9 7.9z" /></svg>
+          <button type="button" class="icon-button" id="btn-chat" aria-label="Tchat" title="Tchat" hidden>
+            <svg class="ico" aria-hidden="true"><use href="#i-tchat" /></svg>
             <span class="badge" id="chat-badge" hidden>0</span>
           </button>
-          <button type="button" class="icon-button" id="btn-multi" aria-label="Jouer à plusieurs">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="3.2" /><path d="M22 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.5a4 4 0 0 1 0 7.5" /></svg>
+          <button type="button" class="icon-button" id="btn-multi" aria-label="Jouer à plusieurs" title="Jouer à plusieurs">
+            <svg class="ico" aria-hidden="true"><use href="#i-joueurs" /></svg>
           </button>
-          <button type="button" class="icon-button" id="btn-new" aria-label="Nouvelle partie">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7" /><path d="M3 4v5h5" /></svg>
+          <!-- Les réglages ne s'ouvraient qu'en cliquant le nom de
+               l'adversaire, où personne ne va les chercher : le niveau, le
+               décor et l'aide au clavier étaient de fait cachés. Ils prennent
+               la place où on les cherche, et le raccourci par le nom reste. -->
+          <button type="button" class="icon-button" id="btn-settings" aria-label="Réglages" title="Réglages">
+            <svg class="ico" aria-hidden="true"><use href="#i-reglages" /></svg>
+          </button>
+          <button type="button" class="icon-button" id="btn-new" aria-label="Nouvelle partie" title="Nouvelle partie">
+            <svg class="ico" aria-hidden="true"><use href="#i-rejouer" /></svg>
           </button>
         </div>
       </header>
@@ -143,22 +174,22 @@
 
         <div class="actions" id="actions">
           <button type="button" class="btn btn-ghost" id="btn-shuffle" aria-label="Mélanger le chevalet">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3h5v5" /><path d="M4 20 21 3" /><path d="M21 16v5h-5" /><path d="m15 15 6 6" /><path d="M4 4l5 5" /></svg>
+            <svg class="ico" aria-hidden="true"><use href="#i-melanger" /></svg>
           <span class="btn-label">Mélanger</span>
           </button>
           <button type="button" class="btn btn-ghost" id="btn-recall" aria-label="Reprendre mes tuiles">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5" /><path d="M4 9h11a5 5 0 0 1 0 10H9" /></svg>
+            <svg class="ico" aria-hidden="true"><use href="#i-reprendre" /></svg>
           <span class="btn-label">Reprendre</span>
           </button>
           <button type="button" class="btn btn-primary" id="btn-play">
             Jouer <span class="preview" id="preview" hidden>0</span>
           </button>
           <button type="button" class="btn btn-ghost" id="btn-hint" aria-label="Indice">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6" /><path d="M10 22h4" /><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2Z" /></svg>
+            <svg class="ico" aria-hidden="true"><use href="#i-indice" /></svg>
           <span class="btn-label">Indice</span>
           </button>
           <button type="button" class="btn btn-ghost" id="btn-more" aria-label="Autres actions">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6" /><circle cx="12" cy="12" r="1.6" /><circle cx="19" cy="12" r="1.6" /></svg>
+            <svg class="ico" aria-hidden="true"><use href="#i-plus" /></svg>
           </button>
         </div>
 
@@ -167,17 +198,17 @@
         <div class="rejeu" id="rejeu" hidden>
           <div class="rejeu-transport">
             <button type="button" class="btn btn-ghost btn-small" id="rejeu-debut" aria-label="Premier coup">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 5 9 12l10 7z" /><path d="M5 5v14" /></svg>
+              <svg class="ico" aria-hidden="true"><use href="#i-debut" /></svg>
             </button>
             <button type="button" class="btn btn-ghost btn-small" id="rejeu-prec" aria-label="Coup précédent">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5 7 12l8 7z" /></svg>
+              <svg class="ico" aria-hidden="true"><use href="#i-precedent" /></svg>
             </button>
             <span class="rejeu-compteur" id="rejeu-compteur"></span>
             <button type="button" class="btn btn-ghost btn-small" id="rejeu-suiv" aria-label="Coup suivant">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l8 7-8 7z" /></svg>
+              <svg class="ico" aria-hidden="true"><use href="#i-suivant" /></svg>
             </button>
             <button type="button" class="btn btn-ghost btn-small" id="rejeu-fin" aria-label="Dernier coup">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l10 7-10 7z" /><path d="M19 5v14" /></svg>
+              <svg class="ico" aria-hidden="true"><use href="#i-fin" /></svg>
             </button>
           </div>
           <div class="rejeu-actions">
@@ -204,22 +235,23 @@
 
       <section class="log-panel">
         <button type="button" class="log-toggle" id="log-toggle" aria-expanded="false">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v5h5" /><path d="M3.05 13A9 9 0 1 0 6 5.3L3 8" /><path d="M12 7v5l4 2" /></svg>
+          <svg class="ico" aria-hidden="true"><use href="#i-historique" /></svg>
           <span class="log-title">Historique</span>
-          <span class="chevron" aria-hidden="true">▾</span>
+          <svg class="ico chevron" aria-hidden="true"><use href="#i-chevron-bas" /></svg>
         </button>
         <ol class="log" id="log" hidden></ol>
         <div class="side-actions wide-only">
           <button type="button" class="btn btn-ghost" id="btn-exchange-wide">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4" /><path d="M3 6h18" /><path d="M7 22l-4-4 4-4" /><path d="M21 18H3" /></svg>
+            <svg class="ico" aria-hidden="true"><use href="#i-echanger" /></svg>
             <span class="btn-label">Échanger</span>
           </button>
           <button type="button" class="btn btn-ghost" id="btn-pass-wide">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4l10 8-10 8z" /><path d="M19 4v16" /></svg>
+            <svg class="ico" aria-hidden="true"><use href="#i-passer" /></svg>
             <span class="btn-label">Passer</span>
           </button>
         </div>
         <button type="button" class="side-resign wide-only" id="btn-resign-wide">
+          <svg class="ico" aria-hidden="true"><use href="#i-abandonner" /></svg>
           Abandonner la partie
         </button>
       </section>
@@ -229,16 +261,29 @@
     <dialog class="sheet" id="blank-dialog" aria-label="Choisir une lettre">
       <h2>Quelle lettre ?</h2>
       <div class="letter-grid" id="letter-grid"></div>
-      <button type="button" class="btn btn-ghost" id="blank-cancel">Annuler</button>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-ghost" id="blank-cancel">Annuler</button>
+      </div>
     </dialog>
 
     <!-- Menu secondaire -->
     <dialog class="sheet" id="more-dialog" aria-label="Autres actions">
       <h2>Ce tour</h2>
-      <button type="button" class="sheet-item" id="btn-exchange">Échanger des tuiles</button>
-      <button type="button" class="sheet-item" id="btn-pass">Passer mon tour</button>
-      <button type="button" class="sheet-item danger" id="btn-resign">Abandonner la partie</button>
-      <button type="button" class="btn btn-ghost" id="more-cancel">Fermer</button>
+      <button type="button" class="sheet-item" id="btn-exchange">
+        <svg class="ico" aria-hidden="true"><use href="#i-echanger" /></svg>
+        Échanger des tuiles
+      </button>
+      <button type="button" class="sheet-item" id="btn-pass">
+        <svg class="ico" aria-hidden="true"><use href="#i-passer" /></svg>
+        Passer mon tour
+      </button>
+      <button type="button" class="sheet-item danger" id="btn-resign">
+        <svg class="ico" aria-hidden="true"><use href="#i-abandonner" /></svg>
+        Abandonner la partie
+      </button>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-ghost" id="more-cancel">Fermer</button>
+      </div>
     </dialog>
 
     <!-- Réglages et règles -->
@@ -283,8 +328,13 @@
     <dialog class="sheet" id="new-dialog" aria-label="Nouvelle partie">
       <h2>Nouvelle partie</h2>
       <p class="sheet-text">La partie en cours sera perdue.</p>
-      <button type="button" class="sheet-item" id="new-confirm">Commencer</button>
-      <button type="button" class="btn btn-ghost" id="new-cancel">Annuler</button>
+      <!-- Renoncer d'abord, confirmer ensuite : l'ordre des boîtes de
+           dialogue de tous les systèmes. L'action qui engage est la seule
+           pleine. -->
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-ghost" id="new-cancel">Annuler</button>
+        <button type="button" class="btn btn-primary" id="new-confirm">Commencer</button>
+      </div>
     </dialog>
 
     <!-- Partie à plusieurs, en liaison directe -->
@@ -366,7 +416,7 @@
           aria-label="Message à envoyer"
         />
         <button type="submit" class="btn btn-small btn-primary" id="chat-send" aria-label="Envoyer">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h14" /><path d="m13 6 6 6-6 6" /></svg>
+          <svg class="ico" aria-hidden="true"><use href="#i-envoyer" /></svg>
         </button>
       </form>
       <button type="button" class="btn btn-ghost" id="chat-close">Fermer</button>

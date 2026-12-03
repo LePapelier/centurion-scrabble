@@ -594,14 +594,24 @@ button {
   cursor: pointer;
 }
 
+/* Le gabarit commun des icônes. Les contours viennent de Lucide, dont c'est
+   la grille d'origine : 24 unités de côté, trait de 2, bouts et angles
+   ronds. Les reprendre tels quels évite le flottement d'un jeu redessiné à
+   la main, où chaque icône a son épaisseur et son arrondi. */
 svg {
   width: 1.25em;
   height: 1.25em;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 2;
   stroke-linecap: round;
   stroke-linejoin: round;
+}
+
+/* Le sprite lui-même ne s'affiche pas : il n'est qu'un magasin de contours
+   où les `<use>` viennent puiser. */
+.sprite {
+  display: none;
 }
 
 /* ------------------------------------------------------------------ */
@@ -970,13 +980,14 @@ svg {
   transition: border-color 0.25s, background 0.25s, box-shadow 0.25s;
 }
 
+/* À qui de jouer. C'était un filet net doublé d'un halo sur un fond teinté :
+   trois marques pour une seule information, et l'ensemble prenait l'allure
+   d'un champ de saisie au repos — un rectangle arrondi cerné, son libellé à
+   gauche et sa valeur à droite. La carte active est simplement pleine, ce
+   qui se lit comme une sélection et non comme une zone à remplir. */
 .score-card.active {
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 14%, transparent);
-}
-
-.score-card.active {
-  border-color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+  border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface));
 }
 
 .score-name {
@@ -1680,6 +1691,16 @@ svg {
 .status.win { color: var(--gold); }
 .status.warn { color: var(--danger); }
 
+/* La notification se pose au-dessus du chevalet, c'est-à-dire exactement sur
+   la ligne d'état : les deux disent ce qui vient d'arriver, et elles se
+   recouvraient à moitié. Elles se relaient — l'état s'efface le temps du
+   message, et revient avec lui. L'indicateur de réflexion, lui, reste : il
+   dit que la partie avance, ce qu'aucun message ne remplace. */
+.app:has(#toast:not([hidden])) .status {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+
 /* --- Chevalet ----------------------------------------------------- */
 
 .tray {
@@ -2068,16 +2089,76 @@ html[data-rejeu] .log-panel { display: none; }
   transform: scale(0.98);
 }
 
+/* Les titres de panneau étaient composés dans la romaine d'affichage, en
+   capitales, centrés et en rouge sombre. C'était du décor appliqué à une
+   commande : un panneau de réglages n'est pas une inscription. La romaine
+   reste où elle dit quelque chose — la marque, les scores, le plateau — et
+   l'interface reprend la police du texte, alignée à gauche comme partout
+   ailleurs. */
 .sheet h2 {
-  margin: 0 0 16px;
-  font-family: var(--display);
-  font-size: 1.25rem;
-  font-weight: 700;
-  /* Le titre suivait le parchemin, en rouge sombre, dans tous les décors : il
-     disparaissait sur le panneau sombre d'Espace. Il prend la couleur de
-     titre du thème. */
-  color: var(--panneau-titre);
-  text-align: center;
+  margin: 0 0 14px;
+  font-size: 1.05rem;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  color: var(--panneau-texte);
+}
+
+/* Un titre qui suit une section, dans un panneau qui en compte plusieurs,
+   doit respirer davantage que celui qui ouvre le panneau. */
+.sheet > h2 ~ h2,
+.sheet section h2 {
+  margin-top: 22px;
+}
+
+/* Pied de panneau : l'action principale et son renoncement, dans l'ordre et
+   la hiérarchie qu'on trouve partout — renoncer à gauche, confirmer à
+   droite, et un seul bouton plein. */
+.sheet-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+/* Dans un pied de dialogue, le bouton fantôme reprend sa forme ordinaire :
+   ailleurs il est collé en bas d'un panneau qu'on fait défiler, et porte
+   pour cela une largeur pleine, un fond de parchemin et une position
+   collante dont il n'a ici que faire. */
+/* La spécificité est celle de `.sheet .btn-ghost`, qui vient plus bas et
+   collerait le bouton en pied de panneau : un sélecteur de plus pour que le
+   pied de dialogue l'emporte où qu'on place ces règles. */
+.sheet .sheet-actions .btn {
+  position: static;
+  flex: none;
+  width: auto;
+  min-width: 112px;
+  margin: 0;
+  padding: 0 18px;
+  background: var(--surface-2);
+  color: var(--text);
+}
+
+.sheet .sheet-actions .btn-ghost:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--text) 9%, var(--surface-2));
+  color: var(--text);
+}
+
+/* L'action qui engage garde le rouge du jeu : sur le parchemin comme sur le
+   feutre, c'est le seul bouton plein de la boîte. `--accent` n'est pas
+   redéfini par le panneau, justement pour que l'accent reste le même
+   partout. */
+.sheet .sheet-actions .btn-primary { background: var(--accent); color: #fff6e6; }
+.sheet .sheet-actions .btn-primary:hover:not(:disabled) { background: #d9533f; }
+
+/* Au doigt, les deux boutons prennent la largeur et l'action principale
+   descend sous le pouce. */
+@media (max-width: 520px) {
+  .sheet-actions {
+    flex-direction: column;
+  }
+  .sheet-actions .btn {
+    width: 100%;
+  }
 }
 
 .sheet-text {
@@ -2086,13 +2167,19 @@ html[data-rejeu] .log-panel { display: none; }
   color: var(--text-dim);
 }
 
+/* Une entrée de menu : son icône, puis son libellé. Elle était un simple
+   bloc de texte, et trois rangées de texte nu se lisaient comme un
+   paragraphe plutôt que comme des commandes. L'icône donne à chacune sa
+   silhouette, et la rangée s'aligne sur celles des autres panneaux. */
 .sheet-item {
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 12px;
   width: 100%;
   min-height: 48px;
-  margin-bottom: 8px;
-  padding: 0 16px;
-  border-radius: 5px;
+  margin-bottom: 6px;
+  padding: 0 14px;
+  border-radius: 8px;
   background: var(--surface-2);
   text-align: left;
   font-size: 0.94rem;
@@ -2100,8 +2187,18 @@ html[data-rejeu] .log-panel { display: none; }
   transition: background 0.15s;
 }
 
-.sheet-item:hover { background: var(--panneau-surface-2); }
-.sheet-item.danger { color: var(--danger); }
+.sheet-item svg {
+  flex: none;
+  color: var(--text-dim);
+}
+
+/* Le survol reprenait exactement le fond de repos : la rangée ne réagissait
+   pas. Il se teinte de la couleur du texte, ce qui l'assombrit sur le
+   parchemin et l'éclaircit sur le panneau sombre d'Espace. */
+.sheet-item:hover { background: color-mix(in srgb, var(--text) 9%, var(--surface-2)); }
+
+.sheet-item.danger,
+.sheet-item.danger svg { color: var(--danger); }
 
 .sheet .btn-ghost {
   width: 100%;
@@ -2513,7 +2610,14 @@ html[data-rejeu] .log-panel { display: none; }
   }
 }
 
+/* Pas de `display` ici : la règle `.wide-only` s'en charge, et la poser à
+   cet endroit la supplanterait — le bouton reparaîtrait sur téléphone, où
+   l'abandon vit dans le menu « Ce tour ». La mise en ligne de l'icône et du
+   libellé est donc déclarée avec l'affichage, plus bas. */
 .side-resign {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
   margin-top: 10px;
   padding: 9px;
@@ -2829,13 +2933,15 @@ html[data-rejeu] .log-panel { display: none; }
     background: var(--surface);
   }
 
+  /* En-tête de colonne, pas inscription : la romaine d'affichage est réservée
+     aux chiffres du jeu et à la marque. Ici, le texte de l'interface. */
   .log-toggle {
     flex: none;
     padding: 0 0 8px;
-    font-family: var(--display);
-    font-size: 0.9rem;
-    font-weight: 700;
-    color: var(--text);
+    font-size: 0.82rem;
+    font-weight: 650;
+    letter-spacing: 0.02em;
+    color: var(--text-dim);
     pointer-events: none;
     border-bottom: 1px solid var(--line);
   }
@@ -2861,7 +2967,7 @@ html[data-rejeu] .log-panel { display: none; }
      de conteneur plus haut). */
   .wide-only { display: inline-flex; }
   .side-actions.wide-only { display: grid; }
-  .side-resign.wide-only { display: block; }
+  .side-resign.wide-only { display: flex; }
   #btn-more { display: none; }
 
   /* Quatre commandes principales sous le chevalet ; le reste du tour est
@@ -2922,10 +3028,13 @@ html[data-rejeu] .log-panel { display: none; }
   padding: 0 4px;
   border-radius: 8px;
   background: var(--accent);
-  color: #0d1117;
-  font-family: var(--display);
-  font-size: 0.62rem;
+  /* La pastille de messages non lus est un compteur d'interface, pas un
+     score : elle suit la police du texte, comme sur n'importe quelle barre
+     d'application. */
+  color: #fff6e6;
+  font-size: 0.64rem;
   font-weight: 700;
+  font-variant-numeric: tabular-nums;
   line-height: 15px;
   text-align: center;
   pointer-events: none;
@@ -3177,10 +3286,13 @@ html[data-rejeu] .log-panel { display: none; }
   align-items: baseline;
 }
 
+/* Les touches étaient alignées sur leur droite, contre les descriptions :
+   la colonne était en drapeau, et on ne trouvait pas une touche du regard.
+   Elles s'alignent à gauche, comme dans toute liste de raccourcis. */
 .touches dt {
   display: flex;
   gap: 3px;
-  justify-content: flex-end;
+  justify-content: flex-start;
   white-space: nowrap;
   font-size: 0.8rem;
   color: var(--text-dim);

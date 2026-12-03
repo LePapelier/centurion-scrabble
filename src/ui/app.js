@@ -178,12 +178,21 @@ const SCORE_COUNT_MS = 520;
  * couronne du Centurion. L'échelle se lit d'un coup d'œil, et chaque forme
  * reste distincte à la taille d'une pastille.
  */
+/**
+ * Les cinq niveaux, en chevrons empilés puis en étoile et en couronne.
+ *
+ * Les contours sont ceux de Lucide, comme le reste des icônes : le chevron
+ * de `chevrons-up`, répété et décalé pour compter les crans, puis `star` et
+ * `crown` tels quels. Redessinés à la main, ils avaient leur propre pente et
+ * leur propre épaisseur, et la pastille du niveau jurait avec la barre
+ * d'actions juste au-dessous.
+ */
 const LEVEL_ICONS = {
-  1: '<path d="M5 16l7-6 7 6"/>',
-  2: '<path d="M5 13l7-6 7 6"/><path d="M5 19l7-6 7 6"/>',
-  3: '<path d="M5 10l7-6 7 6"/><path d="M5 15l7-6 7 6"/><path d="M5 20l7-6 7 6"/>',
-  4: '<path d="m12 3 2.5 5.4 5.9.8-4.3 4.1 1.1 5.9L12 16.3 6.8 19.2l1.1-5.9L3.6 9.2l5.9-.8z"/>',
-  5: '<path d="M4 19h16"/><path d="m4 19-1.2-11L8 12l4-7.5 4 7.5 5.2-4L20 19z"/>',
+  1: '<path d="m17 15-5-5-5 5"/>',
+  2: '<path d="m17 11-5-5-5 5"/><path d="m17 18-5-5-5 5"/>',
+  3: '<path d="m17 8-5-5-5 5"/><path d="m17 14-5-5-5 5"/><path d="m17 20-5-5-5 5"/>',
+  4: '<path d="M11.525 2.295a.53.53 0 0 1 .95 0l2.31 4.679a2.12 2.12 0 0 0 1.595 1.16l5.166.756a.53.53 0 0 1 .294.904l-3.736 3.638a2.12 2.12 0 0 0-.611 1.878l.882 5.14a.53.53 0 0 1-.771.56l-4.618-2.428a2.12 2.12 0 0 0-1.973 0L6.396 21.01a.53.53 0 0 1-.77-.56l.881-5.139a2.12 2.12 0 0 0-.611-1.879L2.16 9.795a.53.53 0 0 1 .294-.906l5.165-.755a2.12 2.12 0 0 0 1.597-1.16z"/>',
+  5: '<path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/>',
 };
 
 /**
@@ -2191,8 +2200,13 @@ export class App {
     $('btn-exchange-cancel').onclick = () => this.cancelExchange();
     $('btn-exchange-confirm').onclick = () => this.confirmExchange();
 
-    // Le sélecteur de niveau s'ouvre depuis la pastille du bandeau de score :
-    // un bouton dédié dans l'en-tête faisait double emploi.
+    // Le panneau s'ouvrait uniquement depuis la pastille du nom de
+    // l'adversaire. C'était défendable pour le niveau, qui le concerne ; ça
+    // ne l'était pas pour le décor ni pour l'aide au clavier, qui s'y
+    // trouvent aussi et que personne n'irait chercher là — d'autant que la
+    // pastille disparaît dès qu'on joue à plusieurs. L'en-tête porte donc le
+    // bouton attendu, et la pastille reste comme raccourci.
+    $('btn-settings').onclick = () => $('rules-dialog').showModal();
     $('rules-close').onclick = () => $('rules-dialog').close();
 
     $('btn-new').onclick = () => $('new-dialog').showModal();

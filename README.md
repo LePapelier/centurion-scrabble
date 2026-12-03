@@ -106,3 +106,17 @@ npm run build:dict -- /chemin/vers/liste.txt
 | `src/ui/app.js` | rendu et saisie |
 | `tools/fetch-morphalou.mjs` | récupération du lexique source, à empreinte vérifiée |
 | `tools/build-dict.mjs` | construction du DAWG minimal |
+
+## Interface
+
+Les icônes viennent de [Lucide](https://lucide.dev) (licence **ISC**), dont
+les contours sont repris tels quels dans le sprite posé en tête de
+`index.html` et appelés par `<use>`. Elles étaient auparavant redessinées à
+la main, chacune avec sa pente et son épaisseur ; les reprendre à la source
+donne une grille commune — 24 unités de côté, trait de 2, bouts ronds — et
+un seul endroit à corriger.
+
+La romaine d'affichage (**Cinzel**, licence OFL, servie avec le site) est
+réservée à ce qu'elle dit : la marque, les scores, le plateau. L'interface
+— titres de panneau, en-têtes de colonne, pastilles — reprend la police du
+texte, alignée à gauche, comme dans n'importe quelle application.
