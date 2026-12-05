@@ -2200,17 +2200,22 @@ export class App {
     $('btn-exchange-cancel').onclick = () => this.cancelExchange();
     $('btn-exchange-confirm').onclick = () => this.confirmExchange();
 
-    // Deux panneaux, deux objets. La roue crantée tient les préférences de
-    // l'application — le décor, l'aide au clavier — et rien de la partie en
-    // cours. La pastille du nom de l'adversaire tient le niveau, qui est le
-    // contraire : il ne vaut que pour cette partie, il ne concerne que lui,
-    // et il n'existe pas quand on joue à plusieurs.
+    // Un panneau par sujet, et une icône qui le dise.
     //
-    // Les deux ouvraient le même panneau, ce qui n'en faisait pas un
-    // raccourci mais un doublon : on cherchait le décor chez l'adversaire,
-    // et l'adversaire dans les réglages.
-    $('btn-settings').onclick = () => $('rules-dialog').showModal();
-    $('rules-close').onclick = () => $('rules-dialog').close();
+    //   — la palette : le décor, qui survit à la partie ;
+    //   — le point d'interrogation : comment poser un mot, au doigt ou au
+    //     clavier selon l'appareil ;
+    //   — la pastille du nom de l'adversaire : son niveau, qui ne vaut que
+    //     pour cette partie et n'existe pas quand on joue à plusieurs.
+    //
+    // Tout cela tenait dans un seul panneau derrière une roue crantée, que
+    // la pastille ouvrait à l'identique. On cherchait donc le décor chez
+    // l'adversaire, l'adversaire dans les réglages, et l'engrenage promettait
+    // des réglages là où il n'y avait qu'un choix de décor.
+    $('btn-theme').onclick = () => $('theme-dialog').showModal();
+    $('theme-close').onclick = () => $('theme-dialog').close();
+    $('btn-help').onclick = () => $('help-dialog').showModal();
+    $('help-close').onclick = () => $('help-dialog').close();
     $('level-close').onclick = () => $('level-dialog').close();
 
     $('btn-new').onclick = () => $('new-dialog').showModal();
