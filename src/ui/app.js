@@ -54,34 +54,27 @@ const THEME_KEY = 'centurion-scrabble/theme';
  * `<html>` : la mise en page, les proportions des tuiles et les règles ne
  * changent jamais. Voir les blocs `[data-theme]` dans `styles.css`.
  *
- * Chaque thème porte une icône plutôt qu'une palette : trois bandes de
- * couleur disent qu'un décor est bleu ou brun, elles ne disent pas qu'il est
- * sous l'eau ou dans l'espace. Un dessin le dit d'un coup, et dispense de la
- * ligne de description qui était là pour rattraper la pastille.
+ * Chacun n'est qu'un nom, et c'est assez. Ils ont porté une pastille de
+ * couleur, puis une icône dessinée à la main, puis une icône de la même
+ * bibliothèque que le reste — et aucune n'a tenu. Un laurier passait pour un
+ * visage, un casque pour une arche, un anneau de planète brouillait son
+ * disque. Il fallait en changer à chaque fois parce qu'un dessin n'avait
+ * rien à ajouter : « Espace » dit déjà l'espace, « Aqua » dit déjà l'eau.
  *
- * Ces dessins venaient d'une main peu sûre, et trois des quatre ne se
- * lisaient plus à la taille où ils s'affichent. Ils sont pris dans le même
- * jeu Lucide que le reste, dont c'est la grille d'origine.
+ * C'est l'inverse des niveaux, qui gardent les leurs : chevrons empilés,
+ * étoile puis couronne encodent un classement de 1 à 5 que les noms ne
+ * portent pas.
  */
 const THEMES = [
-  // Une tuile lettrée, pour le jeu tel qu'on le connaît.
-  { id: 'classique', name: 'Classique', icone: 'decor-classique' },
-  // Un bouclier. Le casque à cimier, dessiné à la main, ne se lisait pas à la
-  // taille où il s'affiche : la coupole et le cimier se confondaient en une
-  // arche, et le laurier essayé avant lui passait pour un visage.
-  { id: 'centurion', name: 'Centurion', icone: 'decor-centurion' },
-  // Un croissant et son étoile. La planète annelée se brouillait, son anneau
-  // traversant le disque ; et une étoile seule serait entrée en conflit avec
-  // celle du niveau Expert.
-  { id: 'espace', name: 'Espace', icone: 'decor-espace' },
-  // Une goutte : de l'eau et du verre.
-  //
+  { id: 'classique', name: 'Classique' },
+  { id: 'centurion', name: 'Centurion' },
+  { id: 'espace', name: 'Espace' },
   // Le nom montré est « Aqua », l'identifiant reste `verre`. Celui-ci est
   // écrit dans le stockage du navigateur, dans l'attribut `data-theme`, dans
   // les sélecteurs CSS, dans les noms des deux fichiers de décor et dans la
   // table des timbres : le changer obligerait à migrer la préférence déjà
   // enregistrée, pour un renommage qui ne regarde que l'affichage.
-  { id: 'verre', name: 'Aqua', icone: 'decor-aqua' },
+  { id: 'verre', name: 'Aqua' },
 ];
 const NAME_KEY = 'centurion-scrabble/nom';
 /** Nom montré à l'adversaire quand le joueur n'en a choisi aucun. */
@@ -502,9 +495,7 @@ export class App {
       option.type = 'button';
       option.className = 'theme-option';
       option.dataset.theme = theme.id;
-      option.innerHTML =
-        `<span class="level-badge"><svg class="ico" aria-hidden="true"><use href="#i-${theme.icone}" /></svg></span>` +
-        `<span class="level-name">${theme.name}</span>`;
+      option.innerHTML = `<span class="level-name">${theme.name}</span>`;
       option.addEventListener('click', () => this.choisirTheme(theme.id));
       container.append(option);
     }

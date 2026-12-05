@@ -2304,15 +2304,18 @@ html[data-rejeu] .log-panel { display: none; }
   margin-bottom: 14px;
 }
 
+/* Un nom, rien d'autre : voir le commentaire des décors dans `app.js`. Le
+   nom étant seul, il se centre — aligné à gauche dans une case large, il
+   pendait du côté où l'insigne n'est plus. */
 .theme-option {
   display: flex;
   align-items: center;
-  gap: 10px;
+  justify-content: center;
+  min-height: 46px;
   padding: 9px 11px;
   border-radius: 5px;
   background: var(--surface-2);
   border: 1px solid transparent;
-  text-align: left;
   transition: border-color 0.15s, background 0.15s;
 }
 
