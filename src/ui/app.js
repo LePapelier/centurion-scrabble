@@ -504,7 +504,7 @@ export class App {
         this.save();
         this.renderLevels();
         this.renderScores();
-        $('rules-dialog').close();
+        $('level-dialog').close();
         this.toast(`Adversaire : ${difficulty.name}`);
       });
       container.append(option);
@@ -834,7 +834,7 @@ export class App {
       if (player.isAI) {
         name.type = 'button';
         name.onclick = () => {
-          if (this.mode === 'solo') $('rules-dialog').showModal();
+          if (this.mode === 'solo') $('level-dialog').showModal();
         };
       }
 
@@ -2200,14 +2200,18 @@ export class App {
     $('btn-exchange-cancel').onclick = () => this.cancelExchange();
     $('btn-exchange-confirm').onclick = () => this.confirmExchange();
 
-    // Le panneau s'ouvrait uniquement depuis la pastille du nom de
-    // l'adversaire. C'était défendable pour le niveau, qui le concerne ; ça
-    // ne l'était pas pour le décor ni pour l'aide au clavier, qui s'y
-    // trouvent aussi et que personne n'irait chercher là — d'autant que la
-    // pastille disparaît dès qu'on joue à plusieurs. L'en-tête porte donc le
-    // bouton attendu, et la pastille reste comme raccourci.
+    // Deux panneaux, deux objets. La roue crantée tient les préférences de
+    // l'application — le décor, l'aide au clavier — et rien de la partie en
+    // cours. La pastille du nom de l'adversaire tient le niveau, qui est le
+    // contraire : il ne vaut que pour cette partie, il ne concerne que lui,
+    // et il n'existe pas quand on joue à plusieurs.
+    //
+    // Les deux ouvraient le même panneau, ce qui n'en faisait pas un
+    // raccourci mais un doublon : on cherchait le décor chez l'adversaire,
+    // et l'adversaire dans les réglages.
     $('btn-settings').onclick = () => $('rules-dialog').showModal();
     $('rules-close').onclick = () => $('rules-dialog').close();
+    $('level-close').onclick = () => $('level-dialog').close();
 
     $('btn-new').onclick = () => $('new-dialog').showModal();
     $('new-cancel').onclick = () => $('new-dialog').close();

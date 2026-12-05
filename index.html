@@ -287,9 +287,20 @@
     </dialog>
 
     <!-- Réglages et règles -->
-    <dialog class="sheet" id="rules-dialog" aria-label="Réglages">
+    <!-- Le niveau de l'adversaire a son panneau, ouvert depuis sa pastille
+         dans le bandeau des scores. Ce n'est pas un réglage de
+         l'application : c'est contre qui l'on joue cette partie-ci, et ça
+         n'existe qu'en solo. La roue crantée, elle, ne touche pas à
+         l'adversaire. -->
+    <dialog class="sheet" id="level-dialog" aria-label="Niveau de l’adversaire">
       <h2>Niveau de l’adversaire</h2>
       <div class="levels" id="levels"></div>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-ghost" id="level-close">Fermer</button>
+      </div>
+    </dialog>
+
+    <dialog class="sheet" id="rules-dialog" aria-label="Réglages">
       <h2>Thème</h2>
       <div class="themes" id="themes"></div>
 
@@ -321,7 +332,9 @@
         </dl>
       </section>
 
-      <button type="button" class="btn btn-ghost" id="rules-close">Fermer</button>
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-ghost" id="rules-close">Fermer</button>
+      </div>
     </dialog>
 
     <!-- Nouvelle partie -->
