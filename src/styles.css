@@ -11,7 +11,13 @@
   font-display: swap;
 }
 
-:root {
+/* Le décor Classique n'a pas de bloc à lui : il est `:root` nu, et c'est ce
+   qui le distingue des trois autres. Son aperçu doit donc se redonner ces
+   valeurs, sans quoi il hérite du décor posé sur la page — en Aqua, la case
+   « Classique » virait au turquoise et montrait exactement ce qu'on venait
+   de quitter. */
+:root,
+.apercu[data-theme='classique'] {
   /* Feutre de table de jeu. L'accent d'identité est le rouge des mots comptes
      triple ; le vert est réservé au signal « coup jouable ». */
   --bg: #0b2419;
@@ -123,7 +129,12 @@
    bois, ivoire. Il ne porte pas d'attribut. */
 
 /* --- Centurion : marbre, bronze et pourpre impériale --------------- */
-html[data-theme='centurion'] {
+/* Les aperçus du choix de décor portent le nom d'un thème sans que la page
+   le prenne : le bloc leur sert ses variables comme il les sert à `html`.
+   L'élément est une feuille — une case et sa tuile — donc hériter de toute
+   la palette ne touche rien d'autre. */
+html[data-theme='centurion'],
+.apercu[data-theme='centurion'] {
   --creux-ombre:
     inset 0 0 0 1px rgb(226 184 87 / 0.28),
     inset 0 4px 10px rgb(0 0 0 / 0.6);
@@ -223,7 +234,8 @@ html[data-theme='centurion'] {
 }
 
 /* --- Espace : nébuleuse, étoiles, cadre d'acier ------------------- */
-html[data-theme='espace'] {
+html[data-theme='espace'],
+.apercu[data-theme='espace'] {
   --creux-ombre:
     inset 0 0 0 1px rgb(150 180 255 / 0.16),
     inset 0 2px 12px rgb(0 0 0 / 0.55);
@@ -338,7 +350,8 @@ html[data-theme='espace'] {
 }
 
 /* --- Verre : Frutiger Aero, ciel, eau et vernis -------------------- */
-html[data-theme='verre'] {
+html[data-theme='verre'],
+.apercu[data-theme='verre'] {
   --creux-ombre: none;
   --creux-rayon: calc(var(--cadre-rayon) - var(--cadre-largeur) + 4px);
   --cadre-ombre:
@@ -2304,19 +2317,51 @@ html[data-rejeu] .log-panel { display: none; }
   margin-bottom: 14px;
 }
 
-/* Un nom, rien d'autre : voir le commentaire des décors dans `app.js`. Le
-   nom étant seul, il se centre — aligné à gauche dans une case large, il
-   pendait du côté où l'insigne n'est plus. */
 .theme-option {
   display: flex;
   align-items: center;
-  justify-content: center;
+  gap: 10px;
   min-height: 46px;
   padding: 9px 11px;
   border-radius: 5px;
   background: var(--surface-2);
   border: 1px solid transparent;
+  text-align: left;
   transition: border-color 0.15s, background 0.15s;
+}
+
+/* L'aperçu d'un décor : sa case et sa tuile, pour de vrai.
+ *
+ * Les décors ont porté une pastille de couleur, puis trois dessins
+ * successifs, et rien ne tenait — un dessin ne dit pas la matière, et une
+ * bande de couleur ne dit pas que c'est une tuile. Une tuile le dit en
+ * étant une tuile : on voit le feutre, la face, le biseau et l'encre qu'on
+ * aura, avec les variables du décor lui-même. Rien à redessiner le jour où
+ * un décor change de matière. */
+.apercu {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: 4px;
+  background: var(--felt);
+}
+
+.apercu-tuile {
+  display: grid;
+  place-items: center;
+  width: 25px;
+  height: 25px;
+  /* La même fraction que sur le plateau, appliquée à la taille d'ici : le
+     verre reste rond et la pierre reste franche. */
+  border-radius: calc(25px * var(--tuile-arrondi));
+  background: var(--tuile-face);
+  box-shadow: var(--tuile-biseau);
+  color: var(--tile-text);
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 1;
 }
 
 .theme-option.selected {

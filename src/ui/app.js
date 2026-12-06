@@ -54,16 +54,18 @@ const THEME_KEY = 'centurion-scrabble/theme';
  * `<html>` : la mise en page, les proportions des tuiles et les règles ne
  * changent jamais. Voir les blocs `[data-theme]` dans `styles.css`.
  *
- * Chacun n'est qu'un nom, et c'est assez. Ils ont porté une pastille de
- * couleur, puis une icône dessinée à la main, puis une icône de la même
- * bibliothèque que le reste — et aucune n'a tenu. Un laurier passait pour un
- * visage, un casque pour une arche, un anneau de planète brouillait son
- * disque. Il fallait en changer à chaque fois parce qu'un dessin n'avait
- * rien à ajouter : « Espace » dit déjà l'espace, « Aqua » dit déjà l'eau.
+ * Chacun se montre plutôt qu'il ne se raconte : son nom, et à côté une
+ * vraie tuile posée sur son feutre. Ils ont porté une pastille de couleur,
+ * puis trois dessins successifs, et rien ne tenait — un laurier passait pour
+ * un visage, un casque pour une arche, un anneau de planète brouillait son
+ * disque. C'est qu'aucun dessin ne dit la matière, et que le nom la dit déjà
+ * à moitié : « Aqua » annonce l'eau sans annoncer le verre dépoli ni l'encre
+ * bleue. L'aperçu, lui, est fait des variables du décor — il n'y a rien à
+ * redessiner le jour où l'un d'eux change de matière.
  *
- * C'est l'inverse des niveaux, qui gardent les leurs : chevrons empilés,
+ * C'est l'inverse des niveaux, qui gardent leur icône : chevrons empilés,
  * étoile puis couronne encodent un classement de 1 à 5 que les noms ne
- * portent pas.
+ * portent pas, et qu'aucun aperçu ne montrerait.
  */
 const THEMES = [
   { id: 'classique', name: 'Classique' },
@@ -495,7 +497,13 @@ export class App {
       option.type = 'button';
       option.className = 'theme-option';
       option.dataset.theme = theme.id;
-      option.innerHTML = `<span class="level-name">${theme.name}</span>`;
+      // L'aperçu porte le nom du décor : c'est par cet attribut que la
+      // feuille de style lui donne les variables du thème, sans que la page
+      // en change pour autant.
+      option.innerHTML =
+        `<span class="apercu" data-theme="${theme.id}" aria-hidden="true">` +
+        `<span class="apercu-tuile">A</span></span>` +
+        `<span class="level-name">${theme.name}</span>`;
       option.addEventListener('click', () => this.choisirTheme(theme.id));
       container.append(option);
     }
