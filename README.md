@@ -120,3 +120,26 @@ La romaine d'affichage (**Cinzel**, licence OFL, servie avec le site) est
 réservée à ce qu'elle dit : la marque, les scores, le plateau. L'interface
 — titres de panneau, en-têtes de colonne, pastilles — reprend la police du
 texte, alignée à gauche, comme dans n'importe quelle application.
+
+### Poser un mot
+
+Au doigt, touchez une case : le clavier s'ouvre et le mot s'écrit à partir
+de là. Touchez la même case une seconde fois pour écrire vers le bas. Le
+retour arrière reprend la lettre précédente, la touche d'envoi joue le mot.
+
+Au clavier :
+
+| Touche | Effet |
+| --- | --- |
+| `A` … `Z` | pose la lettre et avance |
+| `⇧` + lettre | impose le joker |
+| `←` `↑` `→` `↓` | déplacent le point de saisie |
+| `Espace` | bascule entre ligne et colonne |
+| `⌫` | reprend la lettre précédente |
+| `Suppr` | reprend celle du point de saisie |
+| `Entrée` | joue le mot |
+| `Échap` | reprend tout |
+
+Ces raccourcis ont eu leur panneau dans le jeu, derrière un point
+d'interrogation dans l'en-tête. Une icône de moins vaut mieux qu'une aide
+qu'on ouvre une fois : ils vivent ici.

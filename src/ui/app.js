@@ -2178,8 +2178,6 @@ export class App {
     // Un panneau par sujet, et une icône qui le dise.
     //
     //   — la palette : le décor, qui survit à la partie ;
-    //   — le point d'interrogation : comment poser un mot, au doigt ou au
-    //     clavier selon l'appareil ;
     //   — la pastille du nom de l'adversaire : son niveau, qui ne vaut que
     //     pour cette partie et n'existe pas quand on joue à plusieurs.
     //
@@ -2187,10 +2185,12 @@ export class App {
     // la pastille ouvrait à l'identique. On cherchait donc le décor chez
     // l'adversaire, l'adversaire dans les réglages, et l'engrenage promettait
     // des réglages là où il n'y avait qu'un choix de décor.
+    //
+    // L'aide à la saisie a eu son panneau et son bouton un temps ; les
+    // raccourcis qu'elle listait sont passés au README. Au doigt, la saisie
+    // se découvre en touchant une case.
     $('btn-theme').onclick = () => $('theme-dialog').showModal();
     $('theme-close').onclick = () => $('theme-dialog').close();
-    $('btn-help').onclick = () => $('help-dialog').showModal();
-    $('help-close').onclick = () => $('help-dialog').close();
     $('level-close').onclick = () => $('level-dialog').close();
 
     $('btn-new').onclick = () => $('new-dialog').showModal();

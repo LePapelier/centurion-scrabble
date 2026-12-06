@@ -43,7 +43,6 @@
     <symbol id="i-joueurs" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" /> <path d="M16 3.128a4 4 0 0 1 0 7.744" /> <path d="M22 21v-2a4 4 0 0 0-3-3.87" /> <circle cx="9" cy="7" r="4" /></symbol>
     <symbol id="i-rejouer" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" /> <path d="M3 3v5h5" /></symbol>
     <symbol id="i-theme" viewBox="0 0 24 24"><path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z" /> <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" /> <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" /> <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" /> <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" /></symbol>
-    <symbol id="i-aide" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" /> <path d="M9 9.5a3 2.5 0 0 1 6 0c0 2-2 2-3 3.5" /> <path d="M12 17h.01" /></symbol>
     <symbol id="i-melanger" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4" /> <path d="m18 2 4 4-4 4" /> <path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-8.6a4 4 0 0 1 3.3-1.7H22" /> <path d="M2 6h1.972a4 4 0 0 1 3.6 2.2" /> <path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45" /></symbol>
     <symbol id="i-reprendre" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5" /> <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5 5.5 5.5 0 0 1-5.5 5.5H11" /></symbol>
     <symbol id="i-indice" viewBox="0 0 24 24"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5" /> <path d="M9 18h6" /> <path d="M10 22h4" /></symbol>
@@ -110,9 +109,6 @@
                sur sa pastille, dans le bandeau des scores. -->
           <button type="button" class="icon-button" id="btn-theme" aria-label="Thème" title="Thème">
             <svg class="ico" aria-hidden="true"><use href="#i-theme" /></svg>
-          </button>
-          <button type="button" class="icon-button" id="btn-help" aria-label="Aide" title="Aide">
-            <svg class="ico" aria-hidden="true"><use href="#i-aide" /></svg>
           </button>
           <button type="button" class="icon-button" id="btn-new" aria-label="Nouvelle partie" title="Nouvelle partie">
             <svg class="ico" aria-hidden="true"><use href="#i-rejouer" /></svg>
@@ -310,42 +306,6 @@
       <div class="themes" id="themes"></div>
       <div class="sheet-actions">
         <button type="button" class="btn btn-ghost" id="theme-close">Fermer</button>
-      </div>
-    </dialog>
-
-    <!-- Comment poser un mot. Deux versions d'une même explication, selon
-         qu'on joue au doigt ou au clavier : une seule s'affiche. -->
-    <dialog class="sheet" id="help-dialog" aria-label="Aide">
-      <!-- Au doigt, l'essentiel se découvre tout seul — le clavier s'ouvre —
-           mais pas le reste. -->
-      <section class="clavier-doigt">
-        <h2>Au doigt</h2>
-        <p class="sheet-text">
-          Touchez une case : le clavier s’ouvre et le mot s’écrit à partir de
-          là. Touchez la même case une seconde fois pour écrire vers le bas.
-          Le retour arrière reprend la lettre précédente, la touche d’envoi
-          joue le mot.
-        </p>
-      </section>
-
-      <!-- Masqué sur un appareil tactile : la section n'y servirait à rien, et
-           elle ferait défiler d'autant le reste du panneau. -->
-      <section class="clavier" id="clavier-aide">
-        <h2>Au clavier</h2>
-        <dl class="touches">
-          <dt><kbd>A</kbd>…<kbd>Z</kbd></dt><dd>pose la lettre et avance</dd>
-          <dt><kbd>⇧</kbd>+lettre</dt><dd>impose le joker</dd>
-          <dt><kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd></dt><dd>déplacent le point de saisie</dd>
-          <dt><kbd>Espace</kbd></dt><dd>bascule entre ligne et colonne</dd>
-          <dt><kbd>⌫</kbd></dt><dd>reprend la lettre précédente</dd>
-          <dt><kbd>Suppr</kbd></dt><dd>reprend celle du point de saisie</dd>
-          <dt><kbd>Entrée</kbd></dt><dd>joue le mot</dd>
-          <dt><kbd>Échap</kbd></dt><dd>reprend tout</dd>
-        </dl>
-      </section>
-
-      <div class="sheet-actions">
-        <button type="button" class="btn btn-ghost" id="help-close">Fermer</button>
       </div>
     </dialog>
 

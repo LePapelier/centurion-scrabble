@@ -3260,67 +3260,6 @@ html[data-rejeu] .log-panel { display: none; }
   .emoji:active { transform: none; }
 }
 
-/* --- Aide au clavier ---------------------------------------------- */
-
-/* Seulement là où il y a un clavier. `any-pointer: fine` répond vrai dès
-   qu'un dispositif précis existe — souris, trackpad, stylet — ce qui couvre
-   aussi la tablette avec clavier, et reste faux sur un téléphone. */
-.clavier {
-  display: none;
-}
-
-@media (any-pointer: fine) {
-  .clavier {
-    display: block;
-  }
-
-  /* L'inverse : là où il y a un vrai clavier, la note destinée au doigt n'a
-     plus lieu d'être. */
-  .clavier-doigt {
-    display: none;
-  }
-}
-
-.touches {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 7px 12px;
-  margin: 0;
-  align-items: baseline;
-}
-
-/* Les touches étaient alignées sur leur droite, contre les descriptions :
-   la colonne était en drapeau, et on ne trouvait pas une touche du regard.
-   Elles s'alignent à gauche, comme dans toute liste de raccourcis. */
-.touches dt {
-  display: flex;
-  gap: 3px;
-  justify-content: flex-start;
-  white-space: nowrap;
-  font-size: 0.8rem;
-  color: var(--text-dim);
-}
-
-.touches dd {
-  margin: 0;
-  font-size: 0.85rem;
-  color: var(--text-dim);
-}
-
-kbd {
-  display: inline-block;
-  min-width: 1.35em;
-  padding: 1px 5px;
-  border-radius: 4px;
-  background: var(--surface-2);
-  box-shadow: inset 0 0 0 1px var(--line), 0 1px 0 rgb(0 0 0 / 0.3);
-  color: var(--text);
-  font-family: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
-  text-align: center;
-}
-
 /* --- Calques animés du décor --------------------------------------- */
 
 /* Deux motifs qui dérivent lentement derrière le jeu : des étoiles pour
