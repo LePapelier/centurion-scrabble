@@ -9,6 +9,15 @@
 # Rencontrés en partie
 daw
 
+# Le petit pain farci cuit à la vapeur. 1mot.net le valide au singulier comme
+# au pluriel, et il manquait aux trois sources à la fois : absent de Morphalou
+# et de Dicollecte, absent du témoin ODS 8 — qui connaît pourtant BAOBAB, BAOU
+# et BAOULE. C'est un ajout de l'ODS 9, et c'est la seule espèce de trou que
+# rien ne rattrape ici : le témoin ne peut pas signaler ce qu'il ignore
+# lui-même. Il a fallu tomber dessus en jouant.
+bao
+baos
+
 # Présents dans le lexique précédent, absents de Morphalou.
 xi
 

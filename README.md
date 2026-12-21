@@ -49,7 +49,7 @@ certains réseaux d'entreprise bloquent WebRTC.
 
 ## Dictionnaire
 
-Le lexique compte 402 466 formes, filtré aux mots jouables : 2 à 15 lettres,
+Le lexique compte 402 468 formes, filtré aux mots jouables : 2 à 15 lettres,
 accents retirés, noms propres exclus.
 
 Sa source est **Morphalou 3.1** (ATILF/CNRS), sous licence **LGPL-LR**, dans
@@ -82,7 +82,7 @@ exact de l'ODS 8, ce qui en fait un témoin digne de confiance. Les mots que
 le témoin ne tranche pas — ceux dont il pourrait avoir perdu la forme, ou que
 l'ODS a ajoutés depuis — sont passés un par un par 1mot.net
 (`npm run dict:verifier`). Le lexique livré contient donc le témoin en
-entier, plus 141 formes qu'il omet et que 1mot.net valide, chacune justifiée
+entier, plus 143 formes qu'il omet et que 1mot.net valide, chacune justifiée
 en commentaire.
 
 Les deux fichiers portent la décision : rien de ce qui figure dans
