@@ -20,7 +20,7 @@ import {
   TRIPLE_WORD,
 } from '../core/constants.js';
 import { Game, HUMAN, COMPUTER, MIN_PLAYERS, MAX_PLAYERS } from '../core/game.js';
-import { dansArtefact, demanderCoup } from '../net/claude.js';
+import { dansArtefact, demanderCoup, envoyerMessage, ecouterMessages } from '../net/claude.js';
 import { validateMove, createBoard, cloneBoard, applyPlacements } from '../core/board.js';
 import { Sons } from './sons.js';
 import {
@@ -302,6 +302,9 @@ export class App {
     // Scrabble se joue très bien au tour par tour. Sur le site ordinaire,
     // `window.claude` n'existe pas et rien de ceci ne s'allume.
     this.contreClaude = dansArtefact();
+    if (this.contreClaude) {
+      ecouterMessages((texte) => this.pushChat('Claude', texte, false));
+    }
 
     this.game = reprise ?? new Game({ level: this.level });
     this.level = this.game.level;
@@ -860,7 +863,17 @@ export class App {
     this.game.players.forEach((player, seat) => {
       const { card, name, value } = this.scoreCards[seat];
 
-      if (player.isAI && this.mode === 'solo') {
+      // Contre Claude, la carte porte son nom et rien d'autre. La pastille
+      // ordinaire annonce un niveau et mène à son réglage ; ici le niveau ne
+      // veut rien dire — Claude calcule toujours au maximum — et le bouton
+      // promettrait un réglage sans effet.
+      if (player.isAI && this.contreClaude) {
+        name.textContent = 'Claude';
+        name.disabled = true;
+        name.classList.remove('level-chip');
+        name.removeAttribute('title');
+        name.setAttribute('aria-label', 'Claude');
+      } else if (player.isAI && this.mode === 'solo') {
         const difficulty = difficultyByLevel(this.level);
         // Contenu entièrement issu de nos constantes : pas de texte distant ici.
         name.innerHTML = `${levelIcon(difficulty.level)}<span>${difficulty.name}</span>`;
@@ -3687,7 +3700,16 @@ export class App {
   /** Envoie un message, et l'inscrit chez soi sans attendre l'écho. */
   sendChat(text) {
     const clean = this.safeChat(text);
-    if (!clean || this.mode === 'solo' || !this.session) return;
+    if (!clean) return;
+
+    // Contre Claude, le message passe par la base comme les coups.
+    if (this.contreClaude) {
+      this.pushChat(this.playerName(), clean, true);
+      envoyerMessage(clean);
+      return;
+    }
+
+    if (this.mode === 'solo' || !this.session) return;
 
     this.pushChat(this.playerName(), clean, true);
     if (this.mode === 'host') {
@@ -3970,7 +3992,8 @@ export class App {
 
   /** Le tchat n'a de sens qu'avec quelqu'un en face. */
   renderChatMode() {
-    $('btn-chat').hidden = this.mode === 'solo';
+    // Le tchat sert aussi contre Claude : c'est là qu'on lui parle.
+    $('btn-chat').hidden = this.mode === 'solo' && !this.contreClaude;
     this.renderChatBadge();
   }
 

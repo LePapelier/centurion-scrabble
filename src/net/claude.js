@@ -59,3 +59,54 @@ export async function demanderCoup(position) {
     });
   });
 }
+
+/* ------------------------------------------------------------------ */
+/* Le tchat                                                            */
+/* ------------------------------------------------------------------ */
+
+/*
+ * Les messages vivent un par document dans la collection `tchat` : une base
+ * plafonne la taille d'un document, et un fil de discussion n'a pas de fin
+ * connue. Chaque document porte l'horodatage dans son nom, ce qui les range.
+ */
+const FIL = 'tchat';
+
+/** Dit quelque chose à Claude. */
+export async function envoyerMessage(texte) {
+  const db = await base();
+  if (!db) return false;
+  const quand = Date.now();
+  await db.doc(`${FIL}/${quand}-${Math.random().toString(36).slice(2, 8)}`).set({
+    de: 'joueur',
+    texte,
+    quand,
+  });
+  return true;
+}
+
+/**
+ * Écoute ce que Claude répond.
+ *
+ * Les messages déjà connus sont écartés par leur identifiant : un abonnement
+ * rejoue tout le fil à l'ouverture, et sans cela chaque message réapparaîtrait
+ * à chaque rechargement.
+ */
+export async function ecouterMessages(surMessage) {
+  const db = await base();
+  if (!db) return;
+  const vus = new Set();
+  let premierPassage = true;
+  db.collection(FIL).onSnapshot((snap) => {
+    const messages = snap.docs
+      .map((d) => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (a.quand ?? 0) - (b.quand ?? 0));
+    for (const m of messages) {
+      if (vus.has(m.id)) continue;
+      vus.add(m.id);
+      // Au premier passage on ne fait que prendre connaissance du fil : le
+      // rejouer afficherait des notifications pour des messages déjà lus.
+      if (!premierPassage && m.de === 'claude') surMessage(m.texte);
+    }
+    premierPassage = false;
+  });
+}
