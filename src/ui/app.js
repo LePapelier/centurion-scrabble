@@ -20,6 +20,7 @@ import {
   TRIPLE_WORD,
 } from '../core/constants.js';
 import { Game, HUMAN, COMPUTER, MIN_PLAYERS, MAX_PLAYERS } from '../core/game.js';
+import { dansArtefact, demanderCoup } from '../net/claude.js';
 import { validateMove, createBoard, cloneBoard, applyPlacements } from '../core/board.js';
 import { Sons } from './sons.js';
 import {
@@ -296,8 +297,15 @@ export class App {
 
     this.level = Number(localStorage.getItem(LEVEL_KEY)) || 3;
     const reprise = this.restore();
+    // Publié en artefact, le jeu a Claude pour adversaire : le cadre d'un
+    // artefact refuse WebRTC, mais il offre une petite base partagée, et un
+    // Scrabble se joue très bien au tour par tour. Sur le site ordinaire,
+    // `window.claude` n'existe pas et rien de ceci ne s'allume.
+    this.contreClaude = dansArtefact();
+
     this.game = reprise ?? new Game({ level: this.level });
     this.level = this.game.level;
+    this.nommerAdversaire();
     // Une partie neuve annonce son tirage au montage ; une partie reprise non,
     // le tirage ayant eu lieu la fois d'avant.
     this.tirageAAnnoncer = !reprise;
@@ -480,6 +488,7 @@ export class App {
         // ligne il n'y a pas d'adversaire calculé, et le siège 1 appartient
         // à quelqu'un : on n'y touche pas.
         if (this.mode === 'solo') this.game.players[COMPUTER].name = difficulty.name;
+        this.nommerAdversaire();
         this.save();
         this.renderLevels();
         this.renderScores();
@@ -508,6 +517,13 @@ export class App {
       container.append(option);
     }
     this.renderThemes();
+  }
+
+  /** Contre Claude, l'adversaire porte son nom et non celui du niveau. */
+  nommerAdversaire() {
+    if (!this.contreClaude || this.mode !== 'solo') return;
+    const adversaire = this.game.players[COMPUTER];
+    if (adversaire?.isAI) adversaire.name = 'Claude';
   }
 
   /** Pose un thème, le retient, et met à jour la coche. */
@@ -2411,6 +2427,7 @@ export class App {
     }
     this.quitterRejeu();
     this.game = new Game({ level: this.level });
+    this.nommerAdversaire();
     this.pending.clear();
     this.selected = null;
     this.cursor = null;
@@ -2846,13 +2863,38 @@ export class App {
     this.pendingRequests.set(id, 'move');
     this.thinkingSince = performance.now();
 
+    const position = {
+      board: { letters: [...this.game.board.letters], blanks: [...this.game.board.blanks] },
+      rack: [...this.game.players[COMPUTER].rack],
+      bagCount: this.game.bagCount,
+    };
+
+    // Dans l'artefact, l'adversaire est Claude : la position part dans la base
+    // et sa décision en revient. Elle a exactement la forme de celle que rend
+    // le worker, et suit donc le même chemin — même temps de réflexion
+    // minimal, même application, même félicitations.
+    if (this.contreClaude) {
+      demanderCoup({ ...position, numero: id })
+        .then((decision) => {
+          if (decision) this.onWorkerMessage({ type: 'decision', id, decision, ms: 0 });
+          else this.envoyerAuWorker(id, position); // base injoignable : repli
+        })
+        .catch(() => this.envoyerAuWorker(id, position));
+      return;
+    }
+
+    this.envoyerAuWorker(id, position);
+  }
+
+  /** Le moteur embarqué, qui reste la voie ordinaire. */
+  envoyerAuWorker(id, position) {
     this.worker.postMessage({
       type: 'move',
       id,
-      board: { letters: [...this.game.board.letters], blanks: [...this.game.board.blanks] },
-      rack: [...this.game.players[COMPUTER].rack],
+      board: position.board,
+      rack: position.rack,
       level: this.level,
-      bagCount: this.game.bagCount,
+      bagCount: position.bagCount,
     });
   }
 
@@ -3891,6 +3933,7 @@ export class App {
     // ligne : on la reprend plutôt que d'en démarrer une autre.
     this.game = this.restore() ?? new Game({ level: this.level });
     this.level = this.game.level;
+    this.nommerAdversaire();
     this.pending.clear();
     this.selected = null;
     this.cursor = null;
